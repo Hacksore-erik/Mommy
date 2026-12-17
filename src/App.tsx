@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
-  Activity, Baby, Bell, CalendarDays, Check, ChevronDown, ChevronRight, CirclePlus,
-  Clock3, Droplets, Heart, Home, Image, Menu, Moon, Plus, Ruler, Settings,
+  Activity, Baby, Bell, CalendarDays, Check, ChevronDown, ChevronRight,
+  Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings,
   ShieldCheck, Smile, Sparkles, Thermometer, Users, Weight, X
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
