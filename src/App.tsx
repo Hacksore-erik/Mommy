@@ -17,7 +17,7 @@ function calcAge(date: string) { if (!date) return 'добавьте дату р
 function App() {
  const [profile,setProfile]=useState<ChildProfile|null>(()=>readStore('mommy-child',null))
  const [onboarding,setOnboarding]=useState(()=>!readStore('mommy-onboarded',false)||!readStore<ChildProfile|null>('mommy-child',null))
- const [onboardingStep,setOnboardingStep]=useState<'welcome'|'profile'>('welcome')
+ const [onboardingStep,setOnboardingStep]=useState<'welcome'|'profile'|'measurements'>('welcome')
  const [tab,setTab]=useState<Tab>('Главная')
  const [logs,setLogs]=useState<Log[]>(()=>readStore('mommy-logs',defaultLogs))
  const [growth,setGrowth]=useState<GrowthRecord[]>(()=>readStore('mommy-growth',[]))
@@ -43,30 +43,43 @@ function App() {
  const saveGrowth=()=>{if(!height&&!weight&&!head){setToast('Добавьте хотя бы одно измерение');return}setGrowth([{id:Date.now(),date:dateToday(),height,weight,head,note:growthNote},...growth]);setHeight('');setWeight('');setHead('');setGrowthNote('');setShowGrowth(false);setToast('Измерение сохранено')}
  const addMilestone=()=>{if(!milestoneTitle.trim())return;setMilestones([{id:Date.now(),title:milestoneTitle.trim(),date:dateToday()},...milestones]);setMilestoneTitle('');setToast('Достижение добавлено')}
  if (onboarding) {
-  if (onboardingStep === 'profile') {
+  if (onboardingStep === 'profile' || onboardingStep === 'measurements') {
    return <main className="mommy-register" aria-label="Создание профиля малыша">
-    <header className="mr-header"><button className="mr-back" type="button" onClick={() => setOnboardingStep('welcome')}>← <span>Назад</span></button><div className="mr-brand"><Heart size={17} fill="currentColor"/> mommy</div><span className="mr-step">ШАГ 1 ИЗ 1</span></header>
-    <div className="mr-progress"><span/></div>
+    <header className="mr-header"><button className="mr-back" type="button" onClick={() => setOnboardingStep(onboardingStep === 'measurements' ? 'profile' : 'welcome')}>← <span>Назад</span></button><div className="mr-brand"><Heart size={17} fill="currentColor"/> mommy</div><span className="mr-step">ШАГ {onboardingStep === 'profile' ? '1' : '2'} ИЗ 2</span></header>
+    <div className="mr-progress"><span className={onboardingStep === 'profile' ? 'step-one' : 'step-two'}/></div>
+    {onboardingStep === 'profile' ? <>
     <section className="mr-intro">
      <div className="mr-illustration" aria-hidden="true"><div className="mr-shape mr-shape-a"/><div className="mr-shape mr-shape-b"/><div className="mr-shape mr-shape-c"/><div className="mr-ring mr-ring-a"/><div className="mr-ring mr-ring-b"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">✧</span><span className="mr-deco mr-deco-c">♡</span></div>
      <span className="mr-eyebrow">ДАВАЙТЕ ПОЗНАКОМИМСЯ</span><h1>Как зовут<br/>ваше <em>счастье?</em></h1>
      <p>Создадим для малыша уютное пространство, где будут собираться важные моменты и маленькие победы.</p>
     </section>
-    <form className="mr-form" onSubmit={e => { e.preventDefault(); finishOnboarding() }}>
+    <form className="mr-form mr-form-identity" onSubmit={e => { e.preventDefault(); if(!profileName.trim()||!birthDate){setToast('Укажите имя и дату рождения малыша');return} if(new Date(birthDate)>new Date()){setToast('Дата рождения не может быть в будущем');return} setOnboardingStep('measurements') }}>
      <label className="mr-field"><span>Имя малыша</span><input required value={profileName} onChange={e => setProfileName(e.target.value)} placeholder="Например, Миша" autoComplete="off" maxLength={40}/></label>
      <label className="mr-field"><span>Дата рождения</span><input required type="date" value={birthDate} max={dateToday()} onChange={e => setBirthDate(e.target.value)}/></label>
-     <div className="mr-measure-title"><span>Первые измерения</span><small>Необязательно</small></div>
+     <button className="mr-submit" type="submit">Продолжить <ArrowRight size={19}/></button>
+     <p className="mr-hint"><Heart size={13}/> Эти данные можно изменить позже</p>
+    </form>
+    </> : <>
+    <section className="mr-intro mr-intro-measure">
+     <div className="mr-illustration" aria-hidden="true"><div className="mr-shape mr-shape-a"/><div className="mr-shape mr-shape-b"/><div className="mr-shape mr-shape-c"/><div className="mr-ring mr-ring-a"/><div className="mr-ring mr-ring-b"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">✧</span><span className="mr-deco mr-deco-c">♡</span></div>
+     <span className="mr-eyebrow">НЕБОЛЬШОЙ ШАГ ДЛЯ БОЛЬШОЙ ИСТОРИИ</span><h1>Первые <em>измерения</em></h1>
+     <p>Добавьте рост и вес малыша, чтобы начать историю его развития. Это необязательно — данные можно внести позже.</p>
+    </section>
+    <form className="mr-form mr-form-measure" onSubmit={e => { e.preventDefault(); finishOnboarding() }}>
+     <div className="mr-measure-title"><span>Параметры малыша</span><small>Необязательно</small></div>
      <div className="mr-measure-grid"><label className="mr-field"><span>Рост, см</span><input type="number" inputMode="decimal" min="0" max="200" step="0.1" value={initialHeight} onChange={e=>setInitialHeight(e.target.value)} placeholder="Например, 52"/></label><label className="mr-field"><span>Вес, кг</span><input type="number" inputMode="decimal" min="0" max="50" step="0.01" value={initialWeight} onChange={e=>setInitialWeight(e.target.value)} placeholder="Например, 3,5"/></label></div>
      <button className="mr-submit" type="submit">Создать профиль <ArrowRight size={19}/></button>
-     <p className="mr-hint"><Heart size={13}/> Имя и дату можно изменить позже</p>
+     <button className="mr-skip" type="button" onClick={finishOnboarding}>Заполнить позже</button>
+     <p className="mr-hint"><Heart size={13}/> Можно добавить измерения в любой момент</p>
     </form>
+    </>}
     <div className="mr-home-indicator"/>
    </main>
   }
   return <main className="mommy-welcome" aria-label="Добро пожаловать в Mommy">
    <header className="mw-header"><div className="mw-brand"><span className="mw-brand-mark"><Heart size={20} fill="currentColor"/></span><span>mommy</span></div><span className="mw-pill"><Sparkles size={13}/> пространство заботы</span></header>
    <section className="mw-message"><span className="mw-overline">ДЛЯ САМОГО ДОРОГОГО</span><h1>Рядом с вами<br/>в каждом <em>мгновении</em></h1><p>Всё о малыше - от первых дней до больших открытий.</p></section>
-   <section className="mw-art" aria-label="Малышка с мягкой игрушкой"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><span className="mw-star mw-star-one">✦</span><span className="mw-star mw-star-two">✧</span><span className="mw-heart-float">♡</span><div className="mw-baby-illustration"><div className="mw-baby-ear mw-ear-left"/><div className="mw-baby-ear mw-ear-right"/><div className="mw-baby-face"><i className="mw-eye mw-eye-left"/><i className="mw-eye mw-eye-right"/><span className="mw-cheek mw-cheek-left"/><span className="mw-cheek mw-cheek-right"/><b className="mw-smile"/></div><div className="mw-baby-suit"><span>♡</span></div></div><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
+   <section className="mw-art" aria-label="Абстрактная композиция"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><div className="mw-abstract-art"><span className="mw-abstract-orb orb-one"/><span className="mw-abstract-orb orb-two"/><span className="mw-abstract-orb orb-three"/><span className="mw-abstract-ring ring-one"/><span className="mw-abstract-ring ring-two"/><span className="mw-abstract-star star-one">✦</span><span className="mw-abstract-star star-two">✧</span><span className="mw-abstract-heart">♡</span></div><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
    <footer className="mw-footer"><div className="mw-promise"><span><Heart size={15}/></span><p><b>Маленькие моменты — большая история</b><small>Сохраняйте то, что хочется помнить</small></p></div><button type="button" className="mw-cta" onClick={() => setOnboardingStep('profile')}>Начать <ArrowRight size={19}/></button><div className="mw-home-indicator"></div></footer>
   </main>
  }
