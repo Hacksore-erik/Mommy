@@ -28,7 +28,7 @@ function App() {
  const [showGrowth,setShowGrowth]=useState(false)
  const [height,setHeight]=useState(''); const [weight,setWeight]=useState(''); const [head,setHead]=useState(''); const [growthNote,setGrowthNote]=useState('')
  const [milestoneTitle,setMilestoneTitle]=useState('')
- const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const [initialHeight,setInitialHeight]=useState(''); const [initialWeight,setInitialWeight]=useState(''); const sex='female'
+ const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(dateToday); const [initialHeight,setInitialHeight]=useState(''); const [initialWeight,setInitialWeight]=useState(''); const sex='female'
  useEffect(()=>{localStorage.setItem('mommy-child',JSON.stringify(profile))},[profile])
  useEffect(()=>{localStorage.setItem('mommy-onboarded',JSON.stringify(!onboarding))},[onboarding])
  useEffect(()=>{localStorage.setItem('mommy-logs',JSON.stringify(logs))},[logs])
