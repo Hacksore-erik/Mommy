@@ -56,11 +56,11 @@ function App() {
     <small className="profile-privacy">Данные можно будет изменить в любой момент</small>
    </div></div>
   }
-  return <main className="mommy-intro" aria-label="Приветствие Mommy">
-   <div className="intro-top"><div className="intro-logo"><span className="intro-logo-heart">♡</span><span>mommy</span></div><span className="intro-tag">РАСТЁМ ВМЕСТЕ</span></div>
-   <section className="intro-copy"><p className="intro-eyebrow">МАЛЕНЬКИЕ МОМЕНТЫ — БОЛЬШАЯ ЛЮБОВЬ</p><h1>Самое важное<br/><em>начинается</em> здесь</h1><p className="intro-description">Бережно сохраняйте моменты детства, следите за развитием и делитесь заботой с близкими.</p></section>
-   <div className="intro-photo-wrap"><div className="intro-photo-glow"></div><img className="intro-photo" src="/Mommy/E93C7CCE-C5B2-45BA-A813-D15DBF376EE2.jpeg" alt="Малыш — главное вдохновение Mommy"/><div className="intro-photo-note"><span>♡</span><div><b>Каждый день бесценен</b><small>Сохраним его вместе</small></div></div><span className="intro-sparkle sparkle-one">✦</span><span className="intro-sparkle sparkle-two">✧</span></div>
-   <div className="intro-bottom"><button type="button" className="intro-start" onClick={() => setOnboardingStep('profile')}>Начать знакомство <ArrowRight size={19}/></button><p>Ваш маленький семейный мир — в одном месте</p><div className="intro-home-indicator"></div></div>
+  return <main className="mommy-welcome" aria-label="Добро пожаловать в Mommy">
+   <header className="mw-header"><div className="mw-brand"><span className="mw-brand-mark"><Heart size={20} fill="currentColor"/></span><span>mommy</span></div><span className="mw-pill"><Sparkles size={13}/> пространство заботы</span></header>
+   <section className="mw-message"><span className="mw-overline">ДЛЯ САМОГО ДОРОГОГО</span><h1>Рядом с вами<br/>в каждом <em>мгновении</em></h1><p>Всё о малыше — бережно, красиво и под рукой. От первых дней до больших открытий.</p></section>
+   <section className="mw-art" aria-label="Малышка с мягкой игрушкой"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><span className="mw-star mw-star-one">✦</span><span className="mw-star mw-star-two">✧</span><span className="mw-heart-float">♡</span><img src="/Mommy/32078F75-F2BC-419C-87A1-5A54065A4FB7.png" alt="Улыбающаяся малышка с плюшевым зайчиком"/></section>
+   <footer className="mw-footer"><div className="mw-promise"><span><Heart size={15}/></span><p><b>Маленькие моменты — большая история</b><small>Сохраняйте то, что хочется помнить</small></p></div><button type="button" className="mw-cta" onClick={() => setOnboardingStep('profile')}>Начать <ArrowRight size={19}/></button><div className="mw-home-indicator"></div></footer>
   </main>
  }
  const pageTitle=tab==='Главная'?'Привет, мама!':tab
