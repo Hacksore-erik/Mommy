@@ -349,3 +349,19 @@ button,a,[role=button]{touch-action:manipulation}
 @media(min-width:700px){.mommy-register{min-height:100svh;height:100svh;overflow-y:auto}.mw-art{min-height:260px}}
 @media(max-height:720px){.mommy-register{padding-top:calc(env(safe-area-inset-top) + 10px)}.mr-progress{margin-top:10px}.mr-intro{padding-top:5px}.mr-illustration{height:88px}.mr-intro h1{font-size:29px;margin:5px 0 7px}.mr-intro>p{font-size:10px}.mr-form{margin-top:12px;gap:9px}.mr-field input{height:46px}.mr-submit{min-height:48px}.mr-measure-grid .mr-field input{height:46px}.mr-home-indicator{margin-top:10px}.mw-art{min-height:190px}.mw-abstract-art{height:190px}}
 @media(max-width:370px){.mommy-register{padding-left:18px;padding-right:18px}.mr-intro h1{font-size:28px}.mr-intro>p{font-size:10px}.mr-measure-grid{gap:8px}}
+
+/* Final onboarding polish: distinct artwork and compact date control */
+.mw-welcome-image{display:block;width:min(86vw,350px);height:auto;max-height:clamp(205px,31vh,285px);object-fit:contain;filter:drop-shadow(0 16px 24px #78618a18)}
+.mw-abstract-art{display:none!important}
+.mr-illustration{width:100%;max-width:290px;height:clamp(105px,17vh,145px);margin:0 auto 4px;display:grid;place-items:center;overflow:visible}
+.mr-illustration img{display:block;width:100%;height:100%;object-fit:contain;max-width:300px}
+.mr-illustration-profile{max-width:270px}
+.mr-illustration-measure{max-width:290px}
+.mr-field input[type="date"]{display:block;width:100%;max-width:100%;min-width:0;height:54px;padding:0 13px;border:1px solid #eee4ed;border-radius:15px;background:#fffdfd;color:#493b50;font:inherit;font-size:16px!important;line-height:normal;appearance:auto;-webkit-appearance:auto;color-scheme:light;box-shadow:0 4px 14px #80649308}
+.mr-field input[type="date"]::-webkit-date-and-time-value{text-align:left}
+.mr-field input[type="date"]::-webkit-calendar-picker-indicator{opacity:.68;margin:0 2px 0 8px;cursor:pointer}
+.mr-field input[type="date"]:focus{border-color:#b99dca;box-shadow:0 0 0 3px #b99dca20;outline:none}
+.mr-form-identity{max-width:430px;gap:12px}
+.mr-form-identity .mr-field input{height:54px}
+@media(max-height:720px){.mr-illustration{height:88px}.mw-welcome-image{max-height:190px}}
+@media(max-width:370px){.mr-field input[type="date"]{padding:0 10px}}
