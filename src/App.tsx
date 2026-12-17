@@ -49,7 +49,7 @@ function App() {
     <div className="mr-progress"><span className={onboardingStep === 'profile' ? 'step-one' : 'step-two'}/></div>
     {onboardingStep === 'profile' ? <>
     <section className="mr-intro">
-     <div className="mr-illustration" aria-hidden="true"><div className="mr-shape mr-shape-a"/><div className="mr-shape mr-shape-b"/><div className="mr-shape mr-shape-c"/><div className="mr-ring mr-ring-a"/><div className="mr-ring mr-ring-b"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">✧</span><span className="mr-deco mr-deco-c">♡</span></div>
+     <div className="mr-illustration mr-illustration-profile" aria-hidden="true"><img src="/Mommy/onboarding-profile.svg" alt="" /></div>
      <span className="mr-eyebrow">ДАВАЙТЕ ПОЗНАКОМИМСЯ</span><h1>Как зовут<br/>ваше <em>счастье?</em></h1>
      <p>Создадим для малыша уютное пространство, где будут собираться важные моменты и маленькие победы.</p>
     </section>
@@ -61,7 +61,7 @@ function App() {
     </form>
     </> : <>
     <section className="mr-intro mr-intro-measure">
-     <div className="mr-illustration" aria-hidden="true"><div className="mr-shape mr-shape-a"/><div className="mr-shape mr-shape-b"/><div className="mr-shape mr-shape-c"/><div className="mr-ring mr-ring-a"/><div className="mr-ring mr-ring-b"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">✧</span><span className="mr-deco mr-deco-c">♡</span></div>
+     <div className="mr-illustration mr-illustration-measure" aria-hidden="true"><img src="/Mommy/onboarding-measurements.svg" alt="" /></div>
      <span className="mr-eyebrow">НЕБОЛЬШОЙ ШАГ ДЛЯ БОЛЬШОЙ ИСТОРИИ</span><h1>Первые <em>измерения</em></h1>
      <p>Добавьте рост и вес малыша, чтобы начать историю его развития. Это необязательно — данные можно внести позже.</p>
     </section>
@@ -79,7 +79,7 @@ function App() {
   return <main className="mommy-welcome" aria-label="Добро пожаловать в Mommy">
    <header className="mw-header"><div className="mw-brand"><span className="mw-brand-mark"><Heart size={20} fill="currentColor"/></span><span>mommy</span></div><span className="mw-pill"><Sparkles size={13}/> пространство заботы</span></header>
    <section className="mw-message"><span className="mw-overline">ДЛЯ САМОГО ДОРОГОГО</span><h1>Рядом с вами<br/>в каждом <em>мгновении</em></h1><p>Всё о малыше - от первых дней до больших открытий.</p></section>
-   <section className="mw-art" aria-label="Абстрактная композиция"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><div className="mw-abstract-art"><span className="mw-abstract-orb orb-one"/><span className="mw-abstract-orb orb-two"/><span className="mw-abstract-orb orb-three"/><span className="mw-abstract-ring ring-one"/><span className="mw-abstract-ring ring-two"/><span className="mw-abstract-star star-one">✦</span><span className="mw-abstract-star star-two">✧</span><span className="mw-abstract-heart">♡</span></div><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
+   <section className="mw-art" aria-label="Абстрактная композиция"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><img className="mw-welcome-image" src="/Mommy/onboarding-welcome.svg" alt="" /><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
    <footer className="mw-footer"><div className="mw-promise"><span><Heart size={15}/></span><p><b>Маленькие моменты — большая история</b><small>Сохраняйте то, что хочется помнить</small></p></div><button type="button" className="mw-cta" onClick={() => setOnboardingStep('profile')}>Начать <ArrowRight size={19}/></button><div className="mw-home-indicator"></div></footer>
   </main>
  }
