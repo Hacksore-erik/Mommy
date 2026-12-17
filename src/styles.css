@@ -129,3 +129,76 @@ body{overscroll-behavior-y:none}
 .intro-home-indicator{width:108px;height:4px;border-radius:9px;background:#392f35;margin:19px auto 0}
 @media(min-width:700px){.mommy-intro{width:min(100%,520px);left:50%;transform:translateX(-50%);box-shadow:0 0 0 100vmax #f8edf1;padding-left:34px;padding-right:34px}.intro-photo{max-width:390px}}
 @media(max-height:700px){.mommy-intro{padding-top:calc(env(safe-area-inset-top) + 12px)}.intro-copy{padding-top:18px}.intro-copy h1{font-size:clamp(30px,7.8vw,39px)}.intro-description{font-size:11px;margin-top:9px}.intro-photo-wrap{margin:8px 0;min-height:120px}.intro-start{height:52px}.intro-home-indicator{margin-top:12px}}
+
+
+/* Mommy visual palette: soft violet + warm nude */
+:root{
+ --ink:#382d40;--muted:#918594;--purple:#967caf;--purple-dark:#755b8d;
+ --line:#eee5e9;--paper:#fffdfb;--pink:#e8c9b8;
+ color:#382d40;background:#fbf8f6
+}
+body{background:linear-gradient(135deg,#fbf8f6 0%,#f7f2f8 58%,#f4e9e2 100%)}
+.brand,.mobile-brand{color:#755b8d}
+.brand-mark{background:linear-gradient(145deg,#b9a2ca,#8d70a8)}
+.nav-item.active,.round-add{background:#eee7f3;color:#795f91}
+.primary-btn{background:linear-gradient(105deg,#a991bd,#806493);box-shadow:0 7px 16px #80649330}
+.hero-card,.growth-card,.family-banner,.memory-banner{background:linear-gradient(110deg,#eee7f4 0%,#f3e8e3 100%)}
+.hero-copy h2,.growth-card h2,.family-banner h2,.memory-banner h2{color:#51415c}
+.hero-copy p,.family-banner p,.memory-banner p{color:#897b87}
+.welcome-row h1 span{color:#a98cbb}
+.welcome-sticker{background:#f1e7df}
+.tip-card{background:#f3e9e3;color:#8d7180}
+.tip-card small{color:#a18c91}
+.text-link{color:#8e72a6}
+.stat-card{border-color:#eee5e9}
+.stat-card.lilac,.activity-icon.lilac{background:#eee8f4}
+.stat-card.peach,.activity-icon.peach{background:#f5e9e1}
+.stat-card.mint,.activity-icon.mint{background:#f0ece8}
+.stat-card.blue{background:#efedf3}
+.stat-icon,.activity-icon{color:#9277aa}
+.care-icon.peach{background:#f5e9e1;color:#b58d78}
+.care-icon.lilac{background:#eee8f4;color:#9277aa}
+.care-icon.mint{background:#eeefea;color:#8d9d8c}
+.care-icon.blue{background:#efedf3;color:#8d83a4}
+.care-icon.rose{background:#f4e8e8;color:#b98691}
+.milestone-icon{background:#f4e9e2;color:#b58d78}
+.member-status{color:#795f91;background:#eee7f3}
+.empty-card{border-color:#e9dfe9;color:#9479aa}
+.secondary-btn,.quick-actions button{border-color:#e9dfe9;color:#806493}
+.modal-backdrop{background:#34283b66}
+.modal{background:#fcf8f5}
+.modal textarea,.form-card input{border-color:#e9dfe9;background:#fffdfb}
+.modal textarea:focus,.form-card input:focus{border-color:#a991bd}
+.toast{background:#51435a}
+.onboarding,.profile-onboarding{background:linear-gradient(145deg,#faf7f4 0%,#f0e9f4 55%,#eadbd2 100%)}
+.profile-screen,.profile-onboarding .onboard-device{background:linear-gradient(155deg,#faf7f4 0%,#f0e9f4 58%,#eadbd2 100%)}
+.profile-icon{background:#eee5f2;color:#8d70a8}
+.profile-screen h1{color:#3e3344}
+.profile-intro{color:#867986}
+.profile-form label{color:#66576d}
+.profile-form input{border-color:#e9dfe9;background:#fffdfb;color:#382d40}
+.profile-form input:focus{border-color:#a991bd;box-shadow:0 0 0 3px #eee7f3}
+.profile-submit{background:linear-gradient(110deg,#a991bd,#806493);box-shadow:0 9px 22px #80649335}
+.profile-privacy{color:#9a8b98}
+/* Welcome screen */
+.mommy-intro{background:radial-gradient(ellipse at 82% 42%,#eadcf1 0%,transparent 43%),linear-gradient(155deg,#fbf8f5 0%,#f3edf5 49%,#eadbd2 100%);color:#382d40}
+.intro-logo{color:#806493}
+.intro-tag{color:#8d7895;background:#fbf7f3;border-color:#e9dfe9}
+.intro-eyebrow{color:#9277aa}
+.intro-copy h1{color:#382d40}
+.intro-copy h1 em{color:#9b7bb2}
+.intro-description{color:#817581}
+.intro-photo-glow{background:linear-gradient(145deg,#e9dcef,#f1e4dc)}
+.intro-photo-note{background:#fffdfbeF;border-color:#fff}
+.intro-photo-note>span{background:#eee5f2;color:#8d70a8}
+.intro-photo-note b{color:#51435a}
+.intro-sparkle{color:#b69ac8}
+.intro-start{background:linear-gradient(105deg,#a991bd,#806493);box-shadow:0 10px 24px #80649338}
+.intro-bottom>p{color:#9b8e9a}
+.intro-home-indicator{background:#51435a}
+@media(max-width:640px){
+ body{background:#fbf8f6}
+ .topbar{background:#fbf8f6}
+ .mobile-nav{background:#fffdfb;border-color:#eee5e9}
+ .mobile-nav-item.active{color:#806493}
+}
