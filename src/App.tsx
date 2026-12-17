@@ -1,110 +1,59 @@
-import { useMemo, useState } from 'react'
-import {
-  Activity, Baby, Bell, CalendarDays, Check, ChevronDown, ChevronRight,
-  Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings,
-  ShieldCheck, Smile, Sparkles, Thermometer, Users, Weight, X
-} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Activity, Baby, Bell, CalendarDays, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Smile, Sparkles, Thermometer, Users, Weight, X, ArrowRight, Camera, Cake } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Tab = 'Главная' | 'Уход' | 'Развитие' | 'Семья' | 'Воспоминания'
 type LogKind = 'Кормление' | 'Сон' | 'Подгузник' | 'Температура'
 type Log = { id: number; kind: LogKind; time: string; detail: string }
-
-const initialLogs: Log[] = [
-  { id: 1, kind: 'Кормление', time: '12:30', detail: 'Грудное вскармливание · 15 мин' },
-  { id: 2, kind: 'Подгузник', time: '11:45', detail: 'Смена подгузника' },
-  { id: 3, kind: 'Сон', time: '10:20', detail: 'Дневной сон · 1 ч 20 мин' },
-]
-const nav: { label: Tab; icon: typeof Home }[] = [
-  { label: 'Главная', icon: Home }, { label: 'Уход', icon: Heart },
-  { label: 'Развитие', icon: Activity }, { label: 'Семья', icon: Users },
-  { label: 'Воспоминания', icon: Image },
-]
-const careItems = [
-  { title: 'Кормление', sub: 'Учёт кормлений, смеси и ГВ', icon: Droplets, tint: 'peach' },
-  { title: 'Сон', sub: 'Режим сна и дневные сны', icon: Moon, tint: 'lilac' },
-  { title: 'Подгузники', sub: 'Смена и напоминания', icon: Baby, tint: 'mint' },
-  { title: 'Купание', sub: 'Время, заметки и средства', icon: Droplets, tint: 'blue' },
-  { title: 'Температура', sub: 'Контроль и история', icon: Thermometer, tint: 'rose' },
-  { title: 'Лекарства', sub: 'Приём и напоминания', icon: ShieldCheck, tint: 'rose' },
-]
-const milestones = [
-  { title: 'Первая улыбка', age: '1 месяц', done: true, icon: Smile },
-  { title: 'Первый зуб', age: '6 месяцев', done: true, icon: Baby },
-  { title: 'Первое слово', age: 'Ожидаем', done: false, icon: Sparkles },
-  { title: 'Первые шаги', age: 'Ожидаем', done: false, icon: Activity },
-]
-
+type ChildProfile = { name: string; birthDate: string; sex: string }
+type GrowthRecord = { id: number; date: string; height: string; weight: string; head: string; note: string }
+type Milestone = { id: number; title: string; date: string }
+const nav: { label: Tab; icon: typeof Home }[] = [{ label: 'Главная', icon: Home }, { label: 'Уход', icon: Heart }, { label: 'Развитие', icon: Activity }, { label: 'Семья', icon: Users }, { label: 'Воспоминания', icon: Image }]
+const careItems = [{ title: 'Кормление', sub: 'Учёт кормлений, смеси и ГВ', icon: Droplets, tint: 'peach' }, { title: 'Сон', sub: 'Режим сна и дневные сны', icon: Moon, tint: 'lilac' }, { title: 'Подгузники', sub: 'Смена и напоминания', icon: Baby, tint: 'mint' }, { title: 'Купание', sub: 'Время, заметки и средства', icon: Droplets, tint: 'blue' }, { title: 'Температура', sub: 'Контроль и история', icon: Thermometer, tint: 'rose' }, { title: 'Лекарства', sub: 'Приём и напоминания', icon: ShieldCheck, tint: 'rose' }]
+const defaultLogs: Log[] = [{ id: 1, kind: 'Кормление', time: '12:30', detail: 'Грудное вскармливание · 15 мин' }, { id: 2, kind: 'Подгузник', time: '11:45', detail: 'Смена подгузника' }, { id: 3, kind: 'Сон', time: '10:20', detail: 'Дневной сон · 1 ч 20 мин' }]
+const dateToday = () => new Date().toISOString().slice(0, 10)
+function readStore<T>(key: string, fallback: T): T { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) as T : fallback } catch { return fallback } }
+function calcAge(date: string) { if (!date) return 'добавьте дату рождения'; const b = new Date(date + 'T12:00:00'); const n = new Date(); let m = (n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth(); if (n.getDate()<b.getDate()) m--; if (m<0) return 'дата ещё не наступила'; const years=Math.floor(m/12), months=m%12; if(years) return months ? years+' г. '+months+' мес.' : years+' '+(years===1?'год':'года'); return months ? months+' '+(months===1?'месяц':months<5?'месяца':'месяцев') : 'меньше месяца' }
 function App() {
-  const [tab, setTab] = useState<Tab>('Главная')
-  const [logs, setLogs] = useState<Log[]>(initialLogs)
-  const [modal, setModal] = useState<LogKind | null>(null)
-  const [note, setNote] = useState('')
-  const [showAll, setShowAll] = useState(false)
-  const [toast, setToast] = useState('')
-  const age = useMemo(() => {
-    const birth = new Date('2026-04-17T00:00:00')
-    const now = new Date()
-    const months = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + now.getMonth() - birth.getMonth())
-    return months === 0 ? 'меньше месяца' : `${months} ${months === 1 ? 'месяц' : months < 5 ? 'месяца' : 'месяцев'}`
-  }, [])
-
-  const addLog = () => {
-    if (!modal) return
-    const now = new Date()
-    const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-    setLogs([{ id: Date.now(), kind: modal, time, detail: note.trim() || modal }, ...logs])
-    setNote('')
-    setModal(null)
-    setToast('Запись добавлена')
-    window.setTimeout(() => setToast(''), 2200)
-  }
-
-  const pageTitle = tab === 'Главная' ? 'Привет, мама!' : tab
-  return (
-    <div className="app-shell">
-      <aside className="desktop-rail">
-        <div className="brand"><div className="brand-mark"><Baby size={28}/></div><span>mommy</span></div>
-        <div className="rail-child"><div className="avatar">👶</div><div><b>Малыш</b><small>{age}</small></div><ChevronDown size={16}/></div>
-        <nav>{nav.map(item => <button key={item.label} className={tab === item.label ? 'nav-item active' : 'nav-item'} onClick={() => setTab(item.label)}><item.icon size={19}/><span>{item.label}</span></button>)}</nav>
-        <div className="rail-bottom"><div className="tip-card"><Sparkles size={18}/><b>Маленькие шаги — большие открытия</b><small>Сохраняйте самые важные моменты детства.</small></div><button className="nav-item"><Settings size={19}/> Настройки</button></div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar"><div className="mobile-brand"><div className="brand-mark"><Baby size={23}/></div><b>mommy</b></div><div className="crumb"><span>Моя семья</span><ChevronRight size={14}/><b>{pageTitle}</b></div><button className="icon-btn notification" aria-label="Уведомления"><Bell size={20}/><i/></button></header>
-        <div className="content">
-          <div className="welcome-row"><div><p className="eyebrow">ЧЕТВЕРГ, 17 ДЕКАБРЯ</p><h1>{pageTitle} <span>♡</span></h1><p className="muted">Каждый день рядом с вашим малышом — особенный.</p></div><div className="welcome-sticker">🌼</div></div>
-
-          {tab === 'Главная' && <>
-            <section className="hero-card"><div className="hero-copy"><span className="soft-label">ВАШЕ САМОЕ ВАЖНОЕ</span><h2>Растём вместе,<br/>день за днём</h2><p>Все маленькие победы и забота о малыше — в одном месте.</p><button className="primary-btn" onClick={() => setTab('Уход')}>К дневнику ухода <ChevronRight size={16}/></button></div><div className="hero-art"><div className="sun"/><div className="baby-emoji">👶🏻</div><span className="sparkle s1">✦</span><span className="sparkle s2">♡</span></div></section>
-            <div className="section-heading"><div><h2>Сегодня у малыша</h2><p>Самое важное за день</p></div><button className="text-link" onClick={() => setTab('Уход')}>Весь дневник <ChevronRight size={15}/></button></div>
-            <section className="stats-grid">
-              <button className="stat-card lilac" onClick={() => setModal('Сон')}><span className="stat-icon"><Moon/></span><small>Сон сегодня</small><strong>11 ч 20 мин</strong><em>2 дневных сна</em></button>
-              <button className="stat-card peach" onClick={() => setModal('Кормление')}><span className="stat-icon"><Droplets/></span><small>Кормление</small><strong>5 раз</strong><em>Последнее в 12:30</em></button>
-              <button className="stat-card mint" onClick={() => setModal('Подгузник')}><span className="stat-icon"><Baby/></span><small>Подгузники</small><strong>4 раза</strong><em>Сегодня</em></button>
-              <button className="stat-card blue" onClick={() => setTab('Развитие')}><span className="stat-icon"><Weight/></span><small>Рост и вес</small><strong>72 см · 8,9 кг</strong><em>+0,6 кг за месяц</em></button>
-            </section>
-            <div className="section-heading"><div><h2>Последние события</h2><p>История заботы о малыше</p></div><button className="text-link" onClick={() => setShowAll(!showAll)}>{showAll ? 'Свернуть' : 'Все записи'} <ChevronRight size={15}/></button></div>
-            <section className="activity-card">{(showAll ? logs : logs.slice(0, 3)).map(log => <div className="activity-row" key={log.id}><div className={`activity-icon ${log.kind === 'Сон' ? 'lilac' : log.kind === 'Кормление' ? 'peach' : 'mint'}`}>{log.kind === 'Сон' ? <Moon/> : log.kind === 'Кормление' ? <Droplets/> : <Baby/>}</div><div className="activity-text"><b>{log.kind}</b><small>{log.detail}</small></div><time>{log.time}</time></div>)}</section>
-            <div className="quick-actions"><button onClick={() => setModal('Кормление')}><Plus size={17}/> Добавить кормление</button><button onClick={() => setModal('Сон')}><Plus size={17}/> Записать сон</button><button onClick={() => setModal('Подгузник')}><Plus size={17}/> Смена подгузника</button></div>
-          </>}
-
-          {tab === 'Уход' && <><div className="section-heading"><div><h2>Забота каждый день</h2><p>Ведите историю ухода за малышом</p></div></div><div className="care-list">{careItems.map((item) => <button className="care-row" key={item.title} onClick={() => item.title !== 'Купание' && item.title !== 'Лекарства' && item.title !== 'Температура' ? setModal(item.title as LogKind) : setToast('Раздел скоро появится')}><div className={`care-icon ${item.tint}`}><item.icon/></div><div><b>{item.title}</b><small>{item.sub}</small></div><ChevronRight size={18}/></button>)}</div><div className="section-heading"><div><h2>История сегодня</h2><p>Записи по времени</p></div></div><section className="activity-card">{logs.map(log => <div className="activity-row" key={log.id}><div className="activity-icon peach"><Clock3/></div><div className="activity-text"><b>{log.kind}</b><small>{log.detail}</small></div><time>{log.time}</time></div>)}</section></>}
-
-          {tab === 'Развитие' && <><section className="growth-card"><div><span className="soft-label">ПОСЛЕДНИЕ ИЗМЕРЕНИЯ</span><h2>Растём каждый день</h2><p className="muted">Следите за изменениями и сохраняйте историю.</p></div><div className="growth-numbers"><div><Ruler/><b>72 см</b><small>Рост</small></div><div><Weight/><b>8,9 кг</b><small>Вес</small></div></div><div className="chart"><svg viewBox="0 0 520 110" role="img" aria-label="График роста"><path d="M5 88 C80 70 95 78 150 56 S240 62 285 38 S380 42 430 17 S480 20 515 5" fill="none" stroke="#a77fc2" strokeWidth="3" strokeLinecap="round"/><path d="M5 88 C80 70 95 78 150 56 S240 62 285 38 S380 42 430 17 S480 20 515 5 L515 110 L5 110Z" fill="#eadcf2" opacity=".45"/></svg></div></section><div className="section-heading"><div><h2>Важные достижения</h2><p>Каждый новый навык — маленькое чудо</p></div></div><div className="milestone-list">{milestones.map(m => <div className="milestone" key={m.title}><div className="milestone-icon"><m.icon/></div><div><b>{m.title}</b><small>{m.age}</small></div><span className={m.done ? 'done' : 'pending'}>{m.done ? <Check size={15}/> : '○'}</span></div>)}</div></>}
-
-          {tab === 'Семья' && <><section className="family-banner"><div className="family-avatars"><span>👩🏻</span><span>👨🏻</span><span>👶🏻</span></div><h2>Всё самое важное — вместе</h2><p>Делитесь заботой, записями и маленькими победами малыша.</p><button className="primary-btn" onClick={() => setToast('Приглашения в семью скоро появятся')}>Пригласить близких <Plus size={16}/></button></section><div className="section-heading"><div><h2>Наша семья</h2><p>Участники семейного пространства</p></div></div><div className="family-list"><div className="family-member"><span>👩🏻</span><div><b>Мама</b><small>Администратор</small></div><span className="member-status">Вы</span></div><div className="family-member"><span>👨🏻</span><div><b>Папа</b><small>Семейный доступ</small></div><span className="member-status">Активен</span></div></div><div className="section-heading"><div><h2>Общие дела</h2><p>Задачи для всей семьи</p></div></div><div className="empty-card"><CalendarDays/><b>Пока нет общих задач</b><small>Добавляйте напоминания, чтобы ничего не забыть.</small><button className="secondary-btn" onClick={() => setToast('Задачи скоро появятся')}>Добавить задачу <Plus size={15}/></button></div></>}
-
-          {tab === 'Воспоминания' && <><div className="memory-banner"><span>♡</span><h2>Маленькие моменты<br/>на всю жизнь</h2><p>Сохраняйте улыбки, первые слова и важные события.</p></div><div className="section-heading"><div><h2>Ваша история</h2><p>Особенные моменты взросления</p></div><button className="round-add" onClick={() => setToast('Добавление фото подключим следующим этапом')}><Plus/></button></div><div className="memory-list"><div className="memory-item"><div className="memory-photo photo-one">🌼</div><div><b>Первый семейный день</b><small>Сегодня · Самое начало нашей истории</small></div></div><div className="memory-item"><div className="memory-photo photo-two">🧸</div><div><b>Любимая игрушка</b><small>Недавно · Маленькая радость</small></div></div></div><div className="empty-card compact"><Image/><b>Здесь будет ваша семейная история</b><small>Добавляйте фотографии и заметки, чтобы сохранить моменты.</small></div></>}
-          <footer className="footer-note">С любовью к самым маленьким <span>♡</span> <small>{isSupabaseConfigured && supabase ? 'Подключение к облаку настроено' : 'Демонстрационный режим'}</small></footer>
-        </div>
-      </main>
-
-      <nav className="mobile-nav">{nav.map(item => <button key={item.label} className={tab === item.label ? 'mobile-nav-item active' : 'mobile-nav-item'} onClick={() => setTab(item.label)}><item.icon size={20}/><span>{item.label === 'Воспоминания' ? 'Фото' : item.label}</span></button>)}</nav>
-
-      {modal && <div className="modal-backdrop" onClick={() => setModal(null)}><div className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">ДНЕВНИК МАЛЫША</span><h2>Добавить: {modal.toLowerCase()}</h2></div><button className="icon-btn" onClick={() => setModal(null)}><X/></button></div><label htmlFor="log-note">Заметка</label><textarea id="log-note" value={note} onChange={e => setNote(e.target.value)} placeholder="Например, 15 минут..." rows={3}/><button className="primary-btn full" onClick={addLog}>Сохранить запись <Check size={17}/></button></div></div>}
-      {toast && <div className="toast"><Check size={16}/>{toast}</div>}
-    </div>
-  )
+ const [profile,setProfile]=useState<ChildProfile|null>(()=>readStore('mommy-child',null))
+ const [onboarding,setOnboarding]=useState(()=>!readStore('mommy-onboarded',false))
+ const [tab,setTab]=useState<Tab>('Главная')
+ const [logs,setLogs]=useState<Log[]>(()=>readStore('mommy-logs',defaultLogs))
+ const [growth,setGrowth]=useState<GrowthRecord[]>(()=>readStore('mommy-growth',[]))
+ const [milestones,setMilestones]=useState<Milestone[]>(()=>readStore('mommy-milestones',[]))
+ const [modal,setModal]=useState<LogKind|null>(null)
+ const [note,setNote]=useState('')
+ const [toast,setToast]=useState('')
+ const [showGrowth,setShowGrowth]=useState(false)
+ const [height,setHeight]=useState(''); const [weight,setWeight]=useState(''); const [head,setHead]=useState(''); const [growthNote,setGrowthNote]=useState('')
+ const [milestoneTitle,setMilestoneTitle]=useState('')
+ const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const [sex,setSex]=useState('female')
+ const sliderRef=useRef<HTMLDivElement>(null); const [drag,setDrag]=useState(false); const [progress,setProgress]=useState(0)
+ useEffect(()=>{localStorage.setItem('mommy-child',JSON.stringify(profile))},[profile])
+ useEffect(()=>{localStorage.setItem('mommy-onboarded',JSON.stringify(!onboarding))},[onboarding])
+ useEffect(()=>{localStorage.setItem('mommy-logs',JSON.stringify(logs))},[logs])
+ useEffect(()=>{localStorage.setItem('mommy-growth',JSON.stringify(growth))},[growth])
+ useEffect(()=>{localStorage.setItem('mommy-milestones',JSON.stringify(milestones))},[milestones])
+ useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast])
+ const age=useMemo(()=>profile?calcAge(profile.birthDate):'', [profile])
+ const latest=growth[0]
+ const finishOnboarding=()=>{if(!profileName.trim()||!birthDate){setToast('Укажите имя и дату рождения малыша');return} if(new Date(birthDate)>new Date()){setToast('Дата рождения не может быть в будущем');return}setProfile({name:profileName.trim(),birthDate,sex});setOnboarding(false);setTab('Главная')}
+ const startDrag=(e:React.PointerEvent<HTMLButtonElement>)=>{setDrag(true);e.currentTarget.setPointerCapture(e.pointerId)}
+ const moveDrag=(e:React.PointerEvent<HTMLButtonElement>)=>{if(!drag||!sliderRef.current)return;const r=sliderRef.current.getBoundingClientRect();setProgress(Math.max(0,Math.min(100,((e.clientX-r.left-30)/(r.width-60))*100)))}
+ const endDrag=()=>{if(!drag)return;setDrag(false);if(progress>82){setProgress(100);finishOnboarding()}else setProgress(0)}
+ const addLog=()=>{if(!modal)return;const now=new Date();setLogs([{id:Date.now(),kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail:note.trim()||modal},...logs]);setNote('');setModal(null);setToast('Запись добавлена')}
+ const saveGrowth=()=>{if(!height&&!weight&&!head){setToast('Добавьте хотя бы одно измерение');return}setGrowth([{id:Date.now(),date:dateToday(),height,weight,head,note:growthNote},...growth]);setHeight('');setWeight('');setHead('');setGrowthNote('');setShowGrowth(false);setToast('Измерение сохранено')}
+ const addMilestone=()=>{if(!milestoneTitle.trim())return;setMilestones([{id:Date.now(),title:milestoneTitle.trim(),date:dateToday()},...milestones]);setMilestoneTitle('');setToast('Достижение добавлено')}
+ if(onboarding) return <div className="onboarding"><div className="onboard-device"><div className="onboard-status"><span>9:41</span><span>● ● ▰</span></div><div className="onboard-copy"><span className="onboard-kicker">МАЛЕНЬКОЕ СЧАСТЬЕ — БОЛЬШАЯ ИСТОРИЯ</span><h1>Растём вместе.<br/>С любовью<br/>и заботой.</h1><p>Всё самое важное о вашем малыше — в одном тёплом месте.</p></div><div className="onboard-baby" aria-label="Иллюстрация малыша"><div className="baby-halo"/><div className="baby-face"><div className="baby-hair"/><div className="baby-eyes"><i/><i/></div><div className="baby-smile"/></div><div className="baby-body"/></div><div className="onboard-bottom"><div className="onboard-dots"><i/><i/><i/></div><div className="swipe-track" ref={sliderRef}><span className="swipe-label">Проведите, чтобы начать</span><button className="swipe-thumb" style={{left:`calc(5px + ${progress}% * (1 - 36px / 100%))`}} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} aria-label="Провести вправо для начала"><ArrowRight size={23}/></button><span className="swipe-arrows">› › ›</span></div><small>Ваше семейное пространство начинается здесь</small></div></div></div>
+ const pageTitle=tab==='Главная'?'Привет, мама!':tab
+ return <div className="app-shell"><aside className="desktop-rail"><div className="brand"><div className="brand-mark"><Baby size={28}/></div><span>mommy</span></div><div className="rail-child"><div className="avatar">👶</div><div><b>{profile?.name||'Малыш'}</b><small>{age}</small></div><ChevronDown size={16}/></div><nav>{nav.map(item=><button key={item.label} className={tab===item.label?'nav-item active':'nav-item'} onClick={()=>setTab(item.label)}><item.icon size={19}/><span>{item.label}</span></button>)}</nav><div className="rail-bottom"><div className="tip-card"><Sparkles size={18}/><b>Маленькие шаги — большие открытия</b><small>Сохраняйте самые важные моменты детства.</small></div><button className="nav-item" onClick={()=>{setProfileName(profile?.name||'');setBirthDate(profile?.birthDate||'');setOnboarding(true)}}><Settings size={19}/> Профиль ребёнка</button></div></aside>
+ <main className="main-area"><header className="topbar"><div className="mobile-brand"><div className="brand-mark"><Baby size={23}/></div><b>mommy</b></div><div className="crumb"><span>Моя семья</span><ChevronRight size={14}/><b>{pageTitle}</b></div><button className="icon-btn notification" aria-label="Уведомления"><Bell size={20}/><i/></button></header><div className="content"><div className="welcome-row"><div><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</p><h1>{pageTitle} <span>♡</span></h1><p className="muted">{profile?profile.name+' · '+age:'Каждый день рядом с вашим малышом — особенный.'}</p></div><div className="welcome-sticker">🌼</div></div>
+ {tab==='Главная'&&<><section className="hero-card"><div className="hero-copy"><span className="soft-label">ВАШЕ САМОЕ ВАЖНОЕ</span><h2>Растём вместе,<br/>день за днём</h2><p>Все маленькие победы и забота о малыше — в одном месте.</p><button className="primary-btn" onClick={()=>setTab('Уход')}>К дневнику ухода <ChevronRight size={16}/></button></div><div className="hero-art"><div className="sun"/><div className="baby-emoji">👶🏻</div><span className="sparkle s1">✦</span><span className="sparkle s2">♡</span></div></section><div className="section-heading"><div><h2>Сегодня у малыша</h2><p>Самое важное за день</p></div><button className="text-link" onClick={()=>setTab('Уход')}>Весь дневник <ChevronRight size={15}/></button></div><section className="stats-grid"><button className="stat-card lilac" onClick={()=>setModal('Сон')}><span className="stat-icon"><Moon/></span><small>Сон сегодня</small><strong>{logs.filter(l=>l.kind==='Сон').length} записи</strong><em>Дневник сна</em></button><button className="stat-card peach" onClick={()=>setModal('Кормление')}><span className="stat-icon"><Droplets/></span><small>Кормление</small><strong>{logs.filter(l=>l.kind==='Кормление').length} записей</strong><em>История кормлений</em></button><button className="stat-card mint" onClick={()=>setModal('Подгузник')}><span className="stat-icon"><Baby/></span><small>Подгузники</small><strong>{logs.filter(l=>l.kind==='Подгузник').length} записей</strong><em>Сегодня</em></button><button className="stat-card blue" onClick={()=>setTab('Развитие')}><span className="stat-icon"><Weight/></span><small>Рост и вес</small><strong>{latest?.height?latest.height+' см':'—'} · {latest?.weight?latest.weight+' кг':'—'}</strong><em>{latest?'Последнее измерение':'Добавьте измерение'}</em></button></section><div className="section-heading"><div><h2>Последние события</h2><p>История заботы о малыше</p></div></div><section className="activity-card">{logs.slice(0,5).map(log=><div className="activity-row" key={log.id}><div className="activity-icon peach"><Clock3/></div><div className="activity-text"><b>{log.kind}</b><small>{log.detail}</small></div><time>{log.time}</time></div>)}</section><div className="quick-actions"><button onClick={()=>setModal('Кормление')}><Plus size={17}/> Добавить кормление</button><button onClick={()=>setModal('Сон')}><Plus size={17}/> Записать сон</button><button onClick={()=>setModal('Подгузник')}><Plus size={17}/> Смена подгузника</button></div></>}
+ {tab==='Уход'&&<><div className="section-heading"><div><h2>Забота каждый день</h2><p>Ведите историю ухода за малышом</p></div></div><div className="care-list">{careItems.map(item=><button className="care-row" key={item.title} onClick={()=>item.title!=='Купание'&&item.title!=='Лекарства'&&item.title!=='Температура'?setModal(item.title as LogKind):setToast('Этот раздел добавим следующим этапом')}><div className={`care-icon ${item.tint}`}><item.icon/></div><div><b>{item.title}</b><small>{item.sub}</small></div><ChevronRight size={18}/></button>)}</div><div className="section-heading"><div><h2>История сегодня</h2><p>Записи по времени</p></div></div><section className="activity-card">{logs.map(log=><div className="activity-row" key={log.id}><div className="activity-icon peach"><Clock3/></div><div className="activity-text"><b>{log.kind}</b><small>{log.detail}</small></div><time>{log.time}</time></div>)}</section></>}
+ {tab==='Развитие'&&<><section className="growth-card"><div><span className="soft-label">ПРОФИЛЬ РАЗВИТИЯ</span><h2>{profile?.name||'Малыш'} растёт каждый день</h2><p className="muted">Возраст: {age||'укажите дату рождения'}</p></div><div className="growth-numbers"><div><Ruler/><b>{latest?.height?latest.height+' см':'—'}</b><small>Рост</small></div><div><Weight/><b>{latest?.weight?latest.weight+' кг':'—'}</b><small>Вес</small></div><div><Activity/><b>{latest?.head?latest.head+' см':'—'}</b><small>Окружность головы</small></div></div><button className="primary-btn growth-add" onClick={()=>setShowGrowth(!showGrowth)}><Plus size={16}/> Добавить измерение</button></section>{showGrowth&&<section className="form-card"><div className="form-head"><div><b>Новое измерение</b><small>Заполните только те поля, которые измеряли</small></div><button className="icon-btn" onClick={()=>setShowGrowth(false)}><X/></button></div><div className="measurement-grid"><label>Рост, см<input type="number" inputMode="decimal" value={height} onChange={e=>setHeight(e.target.value)} placeholder="Например, 62"/></label><label>Вес, кг<input type="number" inputMode="decimal" value={weight} onChange={e=>setWeight(e.target.value)} placeholder="Например, 6,4"/></label><label>Окружность головы, см<input type="number" inputMode="decimal" value={head} onChange={e=>setHead(e.target.value)} placeholder="Например, 40"/></label></div><label className="wide-label">Заметка<input value={growthNote} onChange={e=>setGrowthNote(e.target.value)} placeholder="Например, измерили утром"/></label><button className="primary-btn full" onClick={saveGrowth}>Сохранить измерение <Check size={16}/></button></section>}<div className="section-heading"><div><h2>История измерений</h2><p>Динамика роста и веса по датам</p></div></div>{growth.length?<div className="growth-history">{growth.map(g=><div className="growth-history-row" key={g.id}><div className="growth-date">{new Date(g.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}</div><div className="growth-values">{g.height&&<span><Ruler size={14}/>{g.height} см</span>}{g.weight&&<span><Weight size={14}/>{g.weight} кг</span>}{g.head&&<span>Голова {g.head} см</span>}</div>{g.note&&<small>{g.note}</small>}</div>)}</div>:<div className="empty-card"><Activity/><b>Пока нет измерений</b><small>Добавьте первые значения роста и веса, чтобы начать историю.</small><button className="secondary-btn" onClick={()=>setShowGrowth(true)}>Добавить измерение <Plus size={15}/></button></div>}<div className="section-heading"><div><h2>Новые достижения</h2><p>Записывайте важные моменты взросления</p></div></div><section className="form-card milestone-form"><label>Что нового умеет малыш?<input value={milestoneTitle} onChange={e=>setMilestoneTitle(e.target.value)} placeholder="Например, перевернулся на живот"/></label><button className="primary-btn" onClick={addMilestone}>Добавить достижение <Plus size={16}/></button></section>{milestones.length?<div className="milestone-list">{milestones.map(m=><div className="milestone" key={m.id}><div className="milestone-icon"><Sparkles/></div><div><b>{m.title}</b><small>{new Date(m.date+'T12:00:00').toLocaleDateString('ru-RU')}</small></div><span className="done"><Check size={15}/></span></div>)}</div>:<div className="empty-card compact"><Sparkles/><b>Здесь появятся первые победы</b><small>Добавьте первое достижение малыша.</small></div>}</>}
+ {tab==='Семья'&&<><section className="family-banner"><div className="family-avatars"><span>👩🏻</span><span>👨🏻</span><span>👶🏻</span></div><h2>Всё самое важное — вместе</h2><p>Делитесь заботой, записями и маленькими победами малыша.</p><button className="primary-btn" onClick={()=>setToast('Семейный доступ подключим следующим этапом')}>Пригласить близких <Plus size={16}/></button></section></>}
+ {tab==='Воспоминания'&&<><div className="memory-banner"><span>♡</span><h2>Маленькие моменты<br/>на всю жизнь</h2><p>Сохраняйте улыбки, первые слова и важные события.</p></div><div className="empty-card compact"><Image/><b>Здесь будет ваша семейная история</b><small>Добавление фото подключим следующим этапом.</small></div></>}
+ <footer className="footer-note">С любовью к самым маленьким <span>♡</span><small>{isSupabaseConfigured&&supabase?'Подключение к облаку настроено · локальное сохранение активно':'Локальное сохранение на этом устройстве'}</small></footer></div></main><nav className="mobile-nav">{nav.map(item=><button key={item.label} className={tab===item.label?'mobile-nav-item active':'mobile-nav-item'} onClick={()=>setTab(item.label)}><item.icon size={20}/><span>{item.label==='Воспоминания'?'Фото':item.label}</span></button>)}</nav>
+ {modal&&<div className="modal-backdrop" onClick={()=>setModal(null)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">ДНЕВНИК МАЛЫША</span><h2>Добавить: {modal.toLowerCase()}</h2></div><button className="icon-btn" onClick={()=>setModal(null)}><X/></button></div><label htmlFor="log-note">Заметка</label><textarea id="log-note" value={note} onChange={e=>setNote(e.target.value)} placeholder="Например, 15 минут..." rows={3}/><button className="primary-btn full" onClick={addLog}>Сохранить запись <Check size={17}/></button></div></div>}{toast&&<div className="toast"><Check size={16}/>{toast}</div>}</div>
 }
 export default App
