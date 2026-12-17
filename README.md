@@ -28,3 +28,6 @@ npm run dev
 
 ## Безопасность
 Клиент использует только publishable key. Секретный service-role key никогда не помещается во frontend. Все таблицы пользовательских данных защищены Row Level Security.
+
+
+<!-- GitHub Pages deployment verification trigger -->
