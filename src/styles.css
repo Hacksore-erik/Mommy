@@ -365,3 +365,6 @@ button,a,[role=button]{touch-action:manipulation}
 .mr-form-identity .mr-field input{height:54px}
 @media(max-height:720px){.mr-illustration{height:88px}.mw-welcome-image{max-height:190px}}
 @media(max-width:370px){.mr-field input[type="date"]{padding:0 10px}}
+
+/* Ensure the welcome illustration is visible over legacy image-hiding rules */
+.mw-art img.mw-welcome-image{display:block!important;visibility:visible!important;opacity:1!important;width:min(86vw,350px)!important;height:auto!important;max-height:clamp(205px,31vh,285px)!important;object-fit:contain!important}
