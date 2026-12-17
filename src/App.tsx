@@ -28,16 +28,17 @@ function App() {
  const [showGrowth,setShowGrowth]=useState(false)
  const [height,setHeight]=useState(''); const [weight,setWeight]=useState(''); const [head,setHead]=useState(''); const [growthNote,setGrowthNote]=useState('')
  const [milestoneTitle,setMilestoneTitle]=useState('')
- const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const sex='female'
+ const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const [initialHeight,setInitialHeight]=useState(''); const [initialWeight,setInitialWeight]=useState(''); const sex='female'
  useEffect(()=>{localStorage.setItem('mommy-child',JSON.stringify(profile))},[profile])
  useEffect(()=>{localStorage.setItem('mommy-onboarded',JSON.stringify(!onboarding))},[onboarding])
  useEffect(()=>{localStorage.setItem('mommy-logs',JSON.stringify(logs))},[logs])
  useEffect(()=>{localStorage.setItem('mommy-growth',JSON.stringify(growth))},[growth])
  useEffect(()=>{localStorage.setItem('mommy-milestones',JSON.stringify(milestones))},[milestones])
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast])
+ useEffect(()=>{const stop=(e:Event)=>e.preventDefault();const events=['copy','cut','contextmenu','selectstart','dragstart','gesturestart','gesturechange','gestureend'];events.forEach(name=>document.addEventListener(name,stop,{passive:false}));return()=>events.forEach(name=>document.removeEventListener(name,stop))},[])
  const age=useMemo(()=>profile?calcAge(profile.birthDate):'', [profile])
  const latest=growth[0]
- const finishOnboarding=()=>{if(!profileName.trim()||!birthDate){setToast('Укажите имя и дату рождения малыша');return} if(new Date(birthDate)>new Date()){setToast('Дата рождения не может быть в будущем');return}setProfile({name:profileName.trim(),birthDate,sex});setOnboarding(false);setTab('Главная')}
+ const finishOnboarding=()=>{if(!profileName.trim()||!birthDate){setToast('Укажите имя и дату рождения малыша');return} if(new Date(birthDate)>new Date()){setToast('Дата рождения не может быть в будущем');return} if((initialHeight&&!Number.isFinite(Number(initialHeight)))||(initialWeight&&!Number.isFinite(Number(initialWeight)))||Number(initialHeight)<0||Number(initialWeight)<0){setToast('Проверьте значения роста и веса');return}setProfile({name:profileName.trim(),birthDate,sex});if(initialHeight||initialWeight)setGrowth([{id:Date.now(),date:dateToday(),height:initialHeight,weight:initialWeight,head:'',note:'Начальные данные при создании профиля'},...growth]);setOnboarding(false);setTab('Главная')}
  const addLog=()=>{if(!modal)return;const now=new Date();setLogs([{id:Date.now(),kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail:note.trim()||modal},...logs]);setNote('');setModal(null);setToast('Запись добавлена')}
  const saveGrowth=()=>{if(!height&&!weight&&!head){setToast('Добавьте хотя бы одно измерение');return}setGrowth([{id:Date.now(),date:dateToday(),height,weight,head,note:growthNote},...growth]);setHeight('');setWeight('');setHead('');setGrowthNote('');setShowGrowth(false);setToast('Измерение сохранено')}
  const addMilestone=()=>{if(!milestoneTitle.trim())return;setMilestones([{id:Date.now(),title:milestoneTitle.trim(),date:dateToday()},...milestones]);setMilestoneTitle('');setToast('Достижение добавлено')}
@@ -47,13 +48,15 @@ function App() {
     <header className="mr-header"><button className="mr-back" type="button" onClick={() => setOnboardingStep('welcome')}>← <span>Назад</span></button><div className="mr-brand"><Heart size={17} fill="currentColor"/> mommy</div><span className="mr-step">ШАГ 1 ИЗ 1</span></header>
     <div className="mr-progress"><span/></div>
     <section className="mr-intro">
-     <div className="mr-illustration" aria-hidden="true"><div className="mr-blob"/><div className="mr-baby-head"><i/><b/><span/></div><div className="mr-baby-body"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">♡</span></div>
+     <div className="mr-illustration" aria-hidden="true"><div className="mr-shape mr-shape-a"/><div className="mr-shape mr-shape-b"/><div className="mr-shape mr-shape-c"/><div className="mr-ring mr-ring-a"/><div className="mr-ring mr-ring-b"/><span className="mr-deco mr-deco-a">✦</span><span className="mr-deco mr-deco-b">✧</span><span className="mr-deco mr-deco-c">♡</span></div>
      <span className="mr-eyebrow">ДАВАЙТЕ ПОЗНАКОМИМСЯ</span><h1>Как зовут<br/>ваше <em>счастье?</em></h1>
      <p>Создадим для малыша уютное пространство, где будут собираться важные моменты и маленькие победы.</p>
     </section>
     <form className="mr-form" onSubmit={e => { e.preventDefault(); finishOnboarding() }}>
      <label className="mr-field"><span>Имя малыша</span><input required value={profileName} onChange={e => setProfileName(e.target.value)} placeholder="Например, Миша" autoComplete="off" maxLength={40}/></label>
      <label className="mr-field"><span>Дата рождения</span><input required type="date" value={birthDate} max={dateToday()} onChange={e => setBirthDate(e.target.value)}/></label>
+     <div className="mr-measure-title"><span>Первые измерения</span><small>Необязательно</small></div>
+     <div className="mr-measure-grid"><label className="mr-field"><span>Рост, см</span><input type="number" inputMode="decimal" min="0" max="200" step="0.1" value={initialHeight} onChange={e=>setInitialHeight(e.target.value)} placeholder="Например, 52"/></label><label className="mr-field"><span>Вес, кг</span><input type="number" inputMode="decimal" min="0" max="50" step="0.01" value={initialWeight} onChange={e=>setInitialWeight(e.target.value)} placeholder="Например, 3,5"/></label></div>
      <button className="mr-submit" type="submit">Создать профиль <ArrowRight size={19}/></button>
      <p className="mr-hint"><Heart size={13}/> Имя и дату можно изменить позже</p>
     </form>
