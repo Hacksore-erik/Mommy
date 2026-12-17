@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, Baby, Bell, CalendarDays, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Smile, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
+import { Activity, Baby, Bell, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 
 type Tab = 'Главная' | 'Уход' | 'Развитие' | 'Семья' | 'Воспоминания'
@@ -27,7 +27,7 @@ function App() {
  const [showGrowth,setShowGrowth]=useState(false)
  const [height,setHeight]=useState(''); const [weight,setWeight]=useState(''); const [head,setHead]=useState(''); const [growthNote,setGrowthNote]=useState('')
  const [milestoneTitle,setMilestoneTitle]=useState('')
- const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const [sex,setSex]=useState('female')
+ const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(''); const sex='female'
  const sliderRef=useRef<HTMLDivElement>(null); const [drag,setDrag]=useState(false); const [progress,setProgress]=useState(0)
  useEffect(()=>{localStorage.setItem('mommy-child',JSON.stringify(profile))},[profile])
  useEffect(()=>{localStorage.setItem('mommy-onboarded',JSON.stringify(!onboarding))},[onboarding])
