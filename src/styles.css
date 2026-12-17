@@ -202,3 +202,32 @@ body{background:linear-gradient(135deg,#fbf8f6 0%,#f7f2f8 58%,#f4e9e2 100%)}
  .mobile-nav{background:#fffdfb;border-color:#eee5e9}
  .mobile-nav-item.active{color:#806493}
 }
+
+
+/* Mommy welcome screen — fresh violet and nude composition */
+.mommy-welcome{position:fixed;inset:0;z-index:1000;width:100%;height:100svh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 22px) 25px calc(env(safe-area-inset-bottom) + 10px);background:radial-gradient(ellipse at 50% 62%,#eee3f1 0%,transparent 48%),linear-gradient(155deg,#fbf8f5 0%,#f4eef5 52%,#eee2da 100%);color:#382d40}
+.mw-header{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.mw-brand{display:flex;align-items:center;gap:8px;font-size:30px;font-weight:800;letter-spacing:-1.7px;color:#755b8d}
+.mw-brand-mark{width:37px;height:37px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#b8a2c9,#8b6ea5);color:#fff;box-shadow:0 6px 16px #80649330}
+.mw-pill{display:flex;align-items:center;gap:6px;border:1px solid #e8dfe8;background:#fffdf9c9;border-radius:30px;padding:8px 11px;font-size:9px;font-weight:650;color:#8b7792}
+.mw-message{flex:0 0 auto;padding-top:clamp(28px,5vh,48px);position:relative;z-index:2}
+.mw-overline{font-size:9px;font-weight:800;letter-spacing:1.6px;color:#9277aa}
+.mw-message h1{font-size:clamp(34px,8.5vw,47px);line-height:1.04;letter-spacing:-1.9px;color:#382d40;margin:13px 0 12px;font-weight:780}
+.mw-message h1 em{font-style:normal;color:#967caf}
+.mw-message>p{font-size:13px;line-height:1.55;color:#817581;max-width:330px;margin:0}
+.mw-art{position:relative;flex:1 1 auto;min-height:130px;margin:4px -20px -5px;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:visible}
+.mw-art img{position:relative;z-index:2;display:block;width:100%;height:100%;max-width:490px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 16px 18px #80649318)}
+.mw-orbit{position:absolute;z-index:0;border-radius:50%;pointer-events:none}
+.mw-orbit-one{width:min(82vw,370px);aspect-ratio:1;background:linear-gradient(145deg,#e9dff0,#f1e5dc);opacity:.9}
+.mw-orbit-two{width:min(68vw,305px);aspect-ratio:1;border:1px solid #d9c9e2;opacity:.65;transform:translate(8px,9px)}
+.mw-star,.mw-heart-float{position:absolute;z-index:3;color:#a78cba;pointer-events:none}
+.mw-star-one{top:17%;right:13%;font-size:25px}.mw-star-two{top:32%;left:10%;font-size:20px}.mw-heart-float{right:12%;bottom:21%;font-size:31px;color:#c39a9d}
+.mw-footer{flex:0 0 auto;padding-top:8px}
+.mw-promise{display:flex;align-items:center;gap:10px;margin:0 0 16px 2px}
+.mw-promise>span{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:#eee7f3;color:#806493}
+.mw-promise p{display:grid;gap:3px;margin:0}.mw-promise b{font-size:10px;color:#51435a}.mw-promise small{font-size:9px;color:#9b8e9a}
+.mw-cta{width:100%;height:58px;border:0;border-radius:19px;background:linear-gradient(105deg,#a991bd,#806493);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font:inherit;font-size:14px;font-weight:750;box-shadow:0 10px 24px #80649338}
+.mw-cta:active{transform:scale(.987)}
+.mw-home-indicator{width:108px;height:4px;border-radius:9px;background:#51435a;margin:18px auto 0}
+@media(min-width:700px){.mommy-welcome{width:min(100%,520px);left:50%;transform:translateX(-50%);box-shadow:0 0 0 100vmax #f8f3f5;padding-left:34px;padding-right:34px}.mw-art img{max-width:420px}}
+@media(max-height:700px){.mommy-welcome{padding-top:calc(env(safe-area-inset-top) + 12px)}.mw-message{padding-top:17px}.mw-message h1{font-size:clamp(29px,7vw,38px);margin:8px 0}.mw-message>p{font-size:11px}.mw-art{margin-top:0}.mw-promise{margin-bottom:10px}.mw-cta{height:52px}.mw-home-indicator{margin-top:11px}}
