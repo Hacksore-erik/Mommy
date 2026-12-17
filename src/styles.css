@@ -69,3 +69,28 @@ body{overscroll-behavior-y:none}
 .profile-privacy{margin-top:auto;padding-top:24px;text-align:center;color:#a28e9a;font-size:10px}
 @media(min-width:700px){.onboard-device{width:min(100%,520px);height:min(94svh,900px);border:7px solid #fff;border-radius:48px;box-shadow:0 20px 70px #65505a16;padding:26px 30px 20px}.onboard-baby{max-height:56svh}}
 @media(max-height:700px){.onboard-device{padding-top:14px}.onboard-copy{padding-top:8px}.onboard-copy h1{font-size:clamp(27px,6.5vw,36px);margin:8px 0}.onboard-copy p{font-size:11px}.onboard-baby{max-height:48svh}.onboard-bottom{padding-bottom:max(7px,env(safe-area-inset-bottom))}.onboard-dots{margin-bottom:9px}.swipe-track{height:58px}.swipe-thumb{width:48px;height:48px}}
+
+
+/* Approved Mommy welcome composition */
+.onboarding{height:100svh;min-height:100svh;background:linear-gradient(155deg,#fff8fb 0%,#fdebf3 52%,#f9e3ed 100%);overflow:hidden}
+.onboard-device{height:100svh;max-height:100svh;width:100%;padding:max(26px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));background:linear-gradient(155deg,#fff8fb 0%,#fdebf3 55%,#f9e3ed 100%);border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.onboard-copy{padding:clamp(20px,4vh,42px) 11% 0;flex:0 0 auto}
+.mommy-brand{display:flex;align-items:center;gap:9px;color:#e85c8c;font-weight:750;font-size:clamp(27px,6vw,35px);letter-spacing:-1px;margin:0 0 clamp(34px,6vh,62px)}
+.mommy-brand-icon{font-size:clamp(42px,9vw,54px);line-height:.9;font-weight:500;transform:rotate(-13deg);display:inline-block}
+.onboard-copy h1{font-size:clamp(36px,8.5vw,47px);line-height:1.04;letter-spacing:-1.8px;font-weight:780;color:#211d22;margin:0 0 16px;white-space:nowrap}
+.onboard-copy p{font-size:clamp(14px,3.8vw,18px);line-height:1.5;color:#5e555e;max-width:100%;margin:0;letter-spacing:.05px}
+.onboard-baby{flex:1 1 auto;min-height:0;max-height:none;margin:clamp(10px,2vh,22px) 0 0;display:flex;align-items:stretch;justify-content:center;overflow:hidden}
+.onboard-baby img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;border-radius:0;mix-blend-mode:normal}
+.onboard-bottom{flex:0 0 auto;padding:0 7% max(14px,env(safe-area-inset-bottom));margin-top:0}
+.onboard-dots{display:flex;justify-content:center;gap:10px;margin:0 0 clamp(24px,5vh,42px)}
+.onboard-dots i{width:9px;height:9px;background:#d8c6ce;border-radius:50%}
+.onboard-dots i:first-child{width:16px;background:#e9578b}
+.swipe-track{height:76px;border-radius:42px;background:#fff9fc;border:1px solid #fff;box-shadow:0 8px 26px #c98fa51f;overflow:hidden}
+.swipe-label{font-size:clamp(13px,3.5vw,17px);font-weight:550;color:#282329;padding:0 70px}
+.swipe-thumb{width:64px;height:64px;left:5px;top:5px;background:linear-gradient(145deg,#f36e9a,#e94c83);box-shadow:0 4px 12px #df709540;border:2px solid #fff}
+.swipe-arrows{display:none}
+.onboard-bottom>small{font-size:0}
+.onboard-bottom>small:after{content:"";display:block;width:108px;height:4px;border-radius:5px;background:#201e22;margin:clamp(28px,5vh,48px) auto 0}
+.profile-onboarding{background:linear-gradient(155deg,#fff8fb,#f9e3ed)}
+@media(max-height:760px){.mommy-brand{margin-bottom:20px}.onboard-copy{padding-top:12px}.onboard-copy h1{font-size:clamp(30px,7vw,39px);margin-bottom:9px}.onboard-copy p{font-size:13px}.onboard-dots{margin-bottom:14px}.swipe-track{height:64px}.swipe-thumb{width:54px;height:54px}.onboard-bottom>small:after{margin-top:18px}}
+@media(min-width:700px){.onboard-device{width:min(100%,520px);height:min(94svh,900px);margin:auto;border-radius:40px;padding:24px 0 16px;border:6px solid #fff}.onboard-copy{padding-left:9%;padding-right:9%}.onboard-bottom{padding-left:7%;padding-right:7%}}
