@@ -79,7 +79,7 @@ function App() {
   return <main className="mommy-welcome" aria-label="Добро пожаловать в Mommy">
    <header className="mw-header"><div className="mw-brand"><span className="mw-brand-mark"><Heart size={20} fill="currentColor"/></span><span>mommy</span></div><span className="mw-pill"><Sparkles size={13}/> пространство заботы</span></header>
    <section className="mw-message"><span className="mw-overline">ДЛЯ САМОГО ДОРОГОГО</span><h1>Рядом с вами<br/>в каждом <em>мгновении</em></h1><p>Всё о малыше - от первых дней до больших открытий.</p></section>
-   <section className="mw-art" aria-label="Абстрактная композиция"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><img className="mw-welcome-image" src="/Mommy/onboarding-welcome.svg" alt="" /><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
+   <section className="mw-art" aria-label="Абстрактная композиция"><div className="mw-orbit mw-orbit-one"></div><div className="mw-orbit mw-orbit-two"></div><img className="mw-welcome-image" src="/Mommy/onboarding-welcome-v2.svg" alt="" /><span className="mw-floating-dot mw-dot-one"/><span className="mw-floating-dot mw-dot-two"/></section>
    <footer className="mw-footer"><div className="mw-promise"><span><Heart size={15}/></span><p><b>Маленькие моменты — большая история</b><small>Сохраняйте то, что хочется помнить</small></p></div><button type="button" className="mw-cta" onClick={() => setOnboardingStep('profile')}>Начать <ArrowRight size={19}/></button><div className="mw-home-indicator"></div></footer>
   </main>
  }
