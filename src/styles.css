@@ -99,7 +99,7 @@ body{overscroll-behavior-y:none}
 /* Pixel-matched welcome screen: use the supplied original composition as artwork */
 .exact-welcome{position:fixed!important;inset:0!important;width:100vw!important;height:100svh!important;min-height:100svh!important;padding:0!important;margin:0!important;display:block!important;overflow:hidden!important;background:#fbeaf1!important;z-index:1000}
 .welcome-reference{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;object-position:center}
-.swipe-hit-track{position:absolute;left:6.7%;bottom:8.45%;width:86.6%;height:7.3%;z-index:5;touch-action:none;user-select:none}
+.swipe-hit-track{position:absolute;left:6.7%;bottom:6.5%;width:86.6%;height:7.3%;z-index:5;touch-action:none;user-select:none}
 .swipe-hit-thumb{position:absolute;left:0;top:0;width:18%;height:100%;padding:0;border:0;border-radius:999px;background:transparent;box-shadow:none;touch-action:none;user-select:none;outline:none}
 .swipe-hit-thumb span{display:block;width:100%;height:100%;background:transparent}
 @supports(height:100dvh){.exact-welcome{height:100dvh!important}}
