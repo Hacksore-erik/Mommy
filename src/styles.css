@@ -526,3 +526,17 @@ button,a,[role=button]{touch-action:manipulation}
  .home-hero-slide.banner-0:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(248,238,246,.99) 0%,rgba(248,238,246,.95) 24%,rgba(248,238,246,.70) 43%,rgba(248,238,246,.14) 68%,rgba(248,238,246,0) 100%)}
  .home-hero-slide.banner-0 .home-banner-copy{position:relative;z-index:1;max-width:57%}
 }
+
+/* Keep the photographic slide exactly the same height as the other carousel slides */
+.home-hero-slide{height:218px;min-height:218px;box-sizing:border-box}
+.home-hero-slide.banner-0{height:218px;min-height:218px}
+.home-hero-slide.banner-0 .home-banner-copy{padding-bottom:8px}
+.home-hero-slide.banner-0 .home-banner-copy h2{margin-top:10px;margin-bottom:7px}
+.home-hero-slide.banner-0 .home-banner-copy p{line-height:1.4}
+@media(max-width:700px){
+ .home-hero-slide,.home-hero-slide.banner-0{height:205px;min-height:205px}
+ .home-hero-slide.banner-0 .home-banner-copy{padding-bottom:0}
+ .home-hero-slide.banner-0 .home-banner-copy h2{font-size:21px;margin:10px 0 7px}
+ .home-hero-slide.banner-0 .home-banner-copy p{font-size:10px;line-height:1.35}
+ .home-hero-slide.banner-0 .home-banner-action{margin-top:9px;padding:8px 10px}
+}
