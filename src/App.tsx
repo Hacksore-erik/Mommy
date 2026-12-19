@@ -19,7 +19,7 @@ function readStore<T>(key: string, fallback: T): T { try { const v = localStorag
 function calcAge(date: string) { if (!date) return 'добавьте дату рождения'; const b = new Date(date + 'T12:00:00'); const n = new Date(); let m = (n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth(); if (n.getDate()<b.getDate()) m--; if (m<0) return 'дата ещё не наступила'; const years=Math.floor(m/12), months=m%12; if(years) return months ? years+' г. '+months+' мес.' : years+' '+(years===1?'год':'года'); return months ? months+' '+(months===1?'месяц':months<5?'месяца':'месяцев') : 'меньше месяца' }
 function App() {
  const [profile,setProfile]=useState<ChildProfile|null>(()=>readStore('mommy-child',null))
- const [onboarding,setOnboarding]=useState(()=>isSupabaseConfigured||!readStore('mommy-onboarded',false)||!readStore<ChildProfile|null>('mommy-child',null))
+ const [onboarding,setOnboarding]=useState<boolean>(()=>isSupabaseConfigured||!readStore('mommy-onboarded',false)||!readStore<ChildProfile|null>('mommy-child',null))
  const [onboardingStep,setOnboardingStep]=useState<'welcome'|'profile'|'measurements'>('welcome')
  const [tab,setTab]=useState<Tab>('Главная')
  const [authUser,setAuthUser]=useState<User|null>(null)
