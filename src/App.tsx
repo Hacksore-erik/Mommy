@@ -39,7 +39,8 @@ function App() {
  const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(dateToday); const [initialHeight,setInitialHeight]=useState(''); const [initialWeight,setInitialWeight]=useState(''); const sex='female'
  useEffect(()=>{
   if(!client){setAuthReady(true);return}
-  const client=supabase\n  let alive=true
+  const client=supabase
+  let alive=true
   const boot=async(user:User|null)=>{
    if(!alive)return
    setAuthUser(user)
