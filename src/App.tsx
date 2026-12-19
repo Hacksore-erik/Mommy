@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Baby, Bell, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
+import { Activity, Baby, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { User } from '@supabase/supabase-js'
 import AuthScreen from './AuthScreen'
@@ -23,10 +23,10 @@ function App() {
  const [onboardingStep,setOnboardingStep]=useState<'welcome'|'profile'|'measurements'>('welcome')
  const [tab,setTab]=useState<Tab>('Главная')
  const [authUser,setAuthUser]=useState<User|null>(null)
- const [authReady,setAuthReady]=useState(!isSupabaseConfigured)
+ const [authReady,setAuthReady]=useState<boolean>(!isSupabaseConfigured)
  const [familyId,setFamilyId]=useState<string|null>(null)
  const [childId,setChildId]=useState<string|null>(null)
- const [cloudBusy,setCloudBusy]=useState(false)
+ const [cloudBusy,setCloudBusy]=useState<boolean>(false)
  const [logs,setLogs]=useState<Log[]>(()=>readStore('mommy-logs',defaultLogs))
  const [growth,setGrowth]=useState<GrowthRecord[]>(()=>readStore('mommy-growth',[]))
  const [milestones,setMilestones]=useState<Milestone[]>(()=>readStore('mommy-milestones',[]))
@@ -38,8 +38,8 @@ function App() {
  const [milestoneTitle,setMilestoneTitle]=useState('')
  const [profileName,setProfileName]=useState(''); const [birthDate,setBirthDate]=useState(dateToday); const [initialHeight,setInitialHeight]=useState(''); const [initialWeight,setInitialWeight]=useState(''); const sex='female'
  useEffect(()=>{
-  if(!supabase){setAuthReady(true);return}
-  let alive=true
+  if(!client){setAuthReady(true);return}
+  const client=supabase\n  let alive=true
   const boot=async(user:User|null)=>{
    if(!alive)return
    setAuthUser(user)
@@ -50,7 +50,7 @@ function App() {
     setFamilyId(ws.familyId);setChildId(ws.childId)
     if(ws.childId){
      const [{data:child,error:ce},{data:care,error:le},{data:measure,error:ge},{data:marks,error:me}]=await Promise.all([
-      supabase.from('children').select('id,name,birth_date,sex').eq('id',ws.childId).single(),
+      client.from('children').select('id,name,birth_date,sex').eq('id',ws.childId).single(),
       supabase.from('care_logs').select('id,kind,started_at,ended_at,amount,unit,details,note').eq('child_id',ws.childId).order('started_at',{ascending:false}).limit(150),
       supabase.from('growth_records').select('id,measured_at,height_cm,weight_kg,head_circumference_cm,note').eq('child_id',ws.childId).order('measured_at',{ascending:false}).limit(100),
       supabase.from('milestones').select('id,title,achieved_at').eq('child_id',ws.childId).order('achieved_at',{ascending:false}).limit(100)
@@ -65,7 +65,7 @@ function App() {
    }catch(err){console.error(err);setToast('Не удалось загрузить семейные данные. Проверьте подключение.')}
    finally{if(alive){setCloudBusy(false);setAuthReady(true)}}
   }
-  supabase.auth.getSession().then(({data})=>boot(data.session?.user||null))
+  client.auth.getSession().then(({data})=>boot(data.session?.user||null))
   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{void boot(session?.user||null)})
   return()=>{alive=false;subscription.unsubscribe()}
  },[])
@@ -133,7 +133,7 @@ function App() {
  {tab==='Развитие'&&<><section className="growth-card"><div><span className="soft-label">ПРОФИЛЬ РАЗВИТИЯ</span><h2>{profile?.name||'Малыш'} растёт каждый день</h2><p className="muted">Возраст: {age||'укажите дату рождения'}</p></div><div className="growth-numbers"><div><Ruler/><b>{latest?.height?latest.height+' см':'—'}</b><small>Рост</small></div><div><Weight/><b>{latest?.weight?latest.weight+' кг':'—'}</b><small>Вес</small></div><div><Activity/><b>{latest?.head?latest.head+' см':'—'}</b><small>Окружность головы</small></div></div><button className="primary-btn growth-add" onClick={()=>setShowGrowth(!showGrowth)}><Plus size={16}/> Добавить измерение</button></section>{showGrowth&&<section className="form-card"><div className="form-head"><div><b>Новое измерение</b><small>Заполните только те поля, которые измеряли</small></div><button className="icon-btn" onClick={()=>setShowGrowth(false)}><X/></button></div><div className="measurement-grid"><label>Рост, см<input type="number" inputMode="decimal" value={height} onChange={e=>setHeight(e.target.value)} placeholder="Например, 62"/></label><label>Вес, кг<input type="number" inputMode="decimal" value={weight} onChange={e=>setWeight(e.target.value)} placeholder="Например, 6,4"/></label><label>Окружность головы, см<input type="number" inputMode="decimal" value={head} onChange={e=>setHead(e.target.value)} placeholder="Например, 40"/></label></div><label className="wide-label">Заметка<input value={growthNote} onChange={e=>setGrowthNote(e.target.value)} placeholder="Например, измерили утром"/></label><button className="primary-btn full" onClick={saveGrowth}>Сохранить измерение <Check size={16}/></button></section>}<div className="section-heading"><div><h2>История измерений</h2><p>Динамика роста и веса по датам</p></div></div>{growth.length?<div className="growth-history">{growth.map(g=><div className="growth-history-row" key={g.id}><div className="growth-date">{new Date(g.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'})}</div><div className="growth-values">{g.height&&<span><Ruler size={14}/>{g.height} см</span>}{g.weight&&<span><Weight size={14}/>{g.weight} кг</span>}{g.head&&<span>Голова {g.head} см</span>}</div>{g.note&&<small>{g.note}</small>}</div>)}</div>:<div className="empty-card"><Activity/><b>Пока нет измерений</b><small>Добавьте первые значения роста и веса, чтобы начать историю.</small><button className="secondary-btn" onClick={()=>setShowGrowth(true)}>Добавить измерение <Plus size={15}/></button></div>}<div className="section-heading"><div><h2>Новые достижения</h2><p>Записывайте важные моменты взросления</p></div></div><section className="form-card milestone-form"><label>Что нового умеет малыш?<input value={milestoneTitle} onChange={e=>setMilestoneTitle(e.target.value)} placeholder="Например, перевернулся на живот"/></label><button className="primary-btn" onClick={addMilestone}>Добавить достижение <Plus size={16}/></button></section>{milestones.length?<div className="milestone-list">{milestones.map(m=><div className="milestone" key={m.id}><div className="milestone-icon"><Sparkles/></div><div><b>{m.title}</b><small>{new Date(m.date+'T12:00:00').toLocaleDateString('ru-RU')}</small></div><span className="done"><Check size={15}/></span></div>)}</div>:<div className="empty-card compact"><Sparkles/><b>Здесь появятся первые победы</b><small>Добавьте первое достижение малыша.</small></div>}</>}
  {tab==='Семья'&&<><section className="family-banner"><div className="family-avatars"><span>👩🏻</span><span>👨🏻</span><span>👶🏻</span></div><h2>Всё самое важное — вместе</h2><p>Делитесь заботой, записями и маленькими победами малыша.</p><button className="primary-btn" onClick={()=>setToast('Семейный доступ подключим следующим этапом')}>Пригласить близких <Plus size={16}/></button></section></>}
  {tab==='Воспоминания'&&<><div className="memory-banner"><span>♡</span><h2>Маленькие моменты<br/>на всю жизнь</h2><p>Сохраняйте улыбки, первые слова и важные события.</p></div><div className="empty-card compact"><Image/><b>Здесь будет ваша семейная история</b><small>Добавление фото подключим следующим этапом.</small></div></>}
- <footer className="footer-note">С любовью к самым маленьким <span>♡</span><small>{isSupabaseConfigured&&supabase?'Подключение к облаку настроено · локальное сохранение активно':'Локальное сохранение на этом устройстве'}</small></footer></div></main><nav className="mobile-nav">{nav.map(item=><button key={item.label} className={tab===item.label?'mobile-nav-item active':'mobile-nav-item'} onClick={()=>setTab(item.label)}><item.icon size={20}/><span>{item.label==='Воспоминания'?'Фото':item.label}</span></button>)}</nav>
+ <footer className="footer-note">С любовью к самым маленьким <span>♡</span><small>{isSupabaseConfigured&&supabase?'{cloudBusy?'Синхронизируем семейные данные…':'Облачная синхронизация активна'}':'Локальное сохранение на этом устройстве'}</small></footer></div></main><nav className="mobile-nav">{nav.map(item=><button key={item.label} className={tab===item.label?'mobile-nav-item active':'mobile-nav-item'} onClick={()=>setTab(item.label)}><item.icon size={20}/><span>{item.label==='Воспоминания'?'Фото':item.label}</span></button>)}</nav>
  {modal&&<div className="modal-backdrop" onClick={()=>setModal(null)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">ДНЕВНИК МАЛЫША</span><h2>Добавить: {modal.toLowerCase()}</h2></div><button className="icon-btn" onClick={()=>setModal(null)}><X/></button></div><label htmlFor="log-note">Заметка</label><textarea id="log-note" value={note} onChange={e=>setNote(e.target.value)} placeholder="Например, 15 минут..." rows={3}/><button className="primary-btn full" onClick={addLog}>Сохранить запись <Check size={17}/></button></div></div>}{toast&&<div className="toast"><Check size={16}/>{toast}</div>}</div>
 }
 export default App
