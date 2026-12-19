@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Heart, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -12,7 +12,7 @@ export default function AuthScreen({onSignedIn}:Props){
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState('')
  const [error,setError]=useState('')
- const submit=async(e:React.FormEvent)=>{
+ const submit=async(e:FormEvent)=>{
   e.preventDefault();setBusy(true);setError('');setMessage('')
   if(!supabase){setError('Облачное подключение пока не настроено. Обновите приложение чуть позже.');setBusy(false);return}
   try{
