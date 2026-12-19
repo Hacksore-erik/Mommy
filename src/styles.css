@@ -540,3 +540,16 @@ button,a,[role=button]{touch-action:manipulation}
  .home-hero-slide.banner-0 .home-banner-copy p{font-size:10px;line-height:1.35}
  .home-hero-slide.banner-0 .home-banner-action{margin-top:9px;padding:8px 10px}
 }
+
+/* Final carousel normalization: identical dimensions, full-bleed photo */
+.home-hero-slide,.home-hero-slide.banner-0{height:218px;min-height:218px;max-height:218px;box-sizing:border-box}
+.home-hero-slide.banner-0 .home-banner-art.has-photo{width:100%;height:100%;inset:0;border-radius:26px}
+.home-hero-slide.banner-0 .home-banner-photo{width:100%;height:100%;object-fit:cover;object-position:center}
+.home-hero-slide.banner-0:after{background:linear-gradient(90deg,rgba(248,238,246,.98) 0%,rgba(248,238,246,.90) 27%,rgba(248,238,246,.54) 49%,rgba(248,238,246,.08) 78%,rgba(248,238,246,0) 100%)}
+.home-hero-slide.banner-0 .home-banner-copy{max-width:57%}
+@media(max-width:700px){
+ .home-hero-slide,.home-hero-slide.banner-0{height:205px;min-height:205px;max-height:205px}
+ .home-hero-slide.banner-0 .home-banner-art.has-photo{width:100%;height:100%;inset:0;border-radius:21px}
+ .home-hero-slide.banner-0:after{background:linear-gradient(90deg,rgba(248,238,246,.98) 0%,rgba(248,238,246,.91) 30%,rgba(248,238,246,.54) 55%,rgba(248,238,246,.08) 82%,rgba(248,238,246,0) 100%)}
+ .home-hero-slide.banner-0 .home-banner-copy{max-width:66%}
+}
