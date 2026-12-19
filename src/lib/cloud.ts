@@ -15,5 +15,5 @@ export async function ensureWorkspace(user:User):Promise<Workspace>{
  }
  const {data:children,error:cErr}=await supabase.from('children').select('id').eq('family_id',familyId).order('created_at',{ascending:true}).limit(1)
  if(cErr)throw cErr
- return {familyId,childId:children?.[0]?.id||null}
+ if(!familyId)throw new Error('Не удалось создать семейное пространство')\n return {familyId,childId:children?.[0]?.id||null}
 }
