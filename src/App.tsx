@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, Baby, Bell, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
-import { isSupabaseConfigured, supabase } from './lib/supabase'\nimport type { User } from '@supabase/supabase-js'\nimport AuthScreen from './AuthScreen'\nimport { ensureWorkspace } from './lib/cloud'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+import type { User } from '@supabase/supabase-js'
+import AuthScreen from './AuthScreen'
+import { ensureWorkspace } from './lib/cloud'
 
 type Tab = 'Главная' | 'Уход' | 'Развитие' | 'Семья' | 'Воспоминания'
 type LogKind = 'Кормление' | 'Сон' | 'Подгузник' | 'Купание' | 'Температура' | 'Лекарства' | 'Другое'
@@ -18,7 +21,12 @@ function App() {
  const [profile,setProfile]=useState<ChildProfile|null>(()=>readStore('mommy-child',null))
  const [onboarding,setOnboarding]=useState(()=>isSupabaseConfigured||!readStore('mommy-onboarded',false)||!readStore<ChildProfile|null>('mommy-child',null))
  const [onboardingStep,setOnboardingStep]=useState<'welcome'|'profile'|'measurements'>('welcome')
- const [tab,setTab]=useState<Tab>('Главная')\n const [authUser,setAuthUser]=useState<User|null>(null)\n const [authReady,setAuthReady]=useState(!isSupabaseConfigured)\n const [familyId,setFamilyId]=useState<string|null>(null)\n const [childId,setChildId]=useState<string|null>(null)\n const [cloudBusy,setCloudBusy]=useState(false)
+ const [tab,setTab]=useState<Tab>('Главная')
+ const [authUser,setAuthUser]=useState<User|null>(null)
+ const [authReady,setAuthReady]=useState(!isSupabaseConfigured)
+ const [familyId,setFamilyId]=useState<string|null>(null)
+ const [childId,setChildId]=useState<string|null>(null)
+ const [cloudBusy,setCloudBusy]=useState(false)
  const [logs,setLogs]=useState<Log[]>(()=>readStore('mommy-logs',defaultLogs))
  const [growth,setGrowth]=useState<GrowthRecord[]>(()=>readStore('mommy-growth',[]))
  const [milestones,setMilestones]=useState<Milestone[]>(()=>readStore('mommy-milestones',[]))
@@ -74,7 +82,9 @@ function App() {
  const addLog=async()=>{if(!modal)return;const now=new Date();const detail=note.trim()||modal;if(supabase&&authUser&&familyId&&childId){const kindMap:Record<LogKind,string>={'Кормление':'feeding','Сон':'sleep','Подгузник':'diaper','Купание':'bath','Температура':'temperature','Лекарства':'medicine','Другое':'other'};const {data,error}=await supabase.from('care_logs').insert({child_id:childId,family_id:familyId,created_by:authUser.id,kind:kindMap[modal]||'other',started_at:now.toISOString(),note:detail}).select('id').single();if(error){setToast('Не удалось сохранить запись');return}setLogs(prev=>[{id:data.id,kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail},...prev])}else setLogs(prev=>[{id:Date.now(),kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail},...prev]);setNote('');setModal(null);setToast('Запись добавлена')}
  const saveGrowth=async()=>{if(!height&&!weight&&!head){setToast('Добавьте хотя бы одно измерение');return}if(supabase&&authUser&&familyId&&childId){const {data,error}=await supabase.from('growth_records').insert({child_id:childId,family_id:familyId,created_by:authUser.id,height_cm:height?Number(height):null,weight_kg:weight?Number(weight):null,head_circumference_cm:head?Number(head):null,note:growthNote}).select('id').single();if(error){setToast('Не удалось сохранить измерение');return}setGrowth(prev=>[{id:data.id,date:dateToday(),height,weight,head,note:growthNote},...prev])}else setGrowth(prev=>[{id:Date.now(),date:dateToday(),height,weight,head,note:growthNote},...prev]);setHeight('');setWeight('');setHead('');setGrowthNote('');setShowGrowth(false);setToast('Измерение сохранено')}
  const addMilestone=async()=>{if(!milestoneTitle.trim())return;if(supabase&&authUser&&familyId&&childId){const {data,error}=await supabase.from('milestones').insert({child_id:childId,family_id:familyId,created_by:authUser.id,title:milestoneTitle.trim(),achieved_at:dateToday()}).select('id').single();if(error){setToast('Не удалось сохранить достижение');return}setMilestones(prev=>[{id:data.id,title:milestoneTitle.trim(),date:dateToday()},...prev])}else setMilestones(prev=>[{id:Date.now(),title:milestoneTitle.trim(),date:dateToday()},...prev]);setMilestoneTitle('');setToast('Достижение добавлено')}
- if(isSupabaseConfigured&&!authReady)return <main className="auth-screen"><div className="auth-card"><div className="auth-brand"><span><Heart fill="currentColor"/></span><b>mommy</b></div><p>Подключаем ваше семейное пространство…</p></div></main>\n if(isSupabaseConfigured&&!authUser)return <AuthScreen onSignedIn={()=>{}}/>\n if (onboarding) {
+ if(isSupabaseConfigured&&!authReady)return <main className="auth-screen"><div className="auth-card"><div className="auth-brand"><span><Heart fill="currentColor"/></span><b>mommy</b></div><p>Подключаем ваше семейное пространство…</p></div></main>
+ if(isSupabaseConfigured&&!authUser)return <AuthScreen onSignedIn={()=>{}}/>
+ if (onboarding) {
   if (onboardingStep === 'profile' || onboardingStep === 'measurements') {
    return <main className="mommy-register" aria-label="Создание профиля малыша">
     <header className="mr-header"><button className="mr-back" type="button" onClick={() => setOnboardingStep(onboardingStep === 'measurements' ? 'profile' : 'welcome')}>← <span>Назад</span></button><div className="mr-brand"><Heart size={17} fill="currentColor"/> mommy</div><span className="mr-step">ШАГ {onboardingStep === 'profile' ? '1' : '2'} ИЗ 2</span></header>
