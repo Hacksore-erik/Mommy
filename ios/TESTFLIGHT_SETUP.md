@@ -1,49 +1,66 @@
 # Mommy — облачная сборка и TestFlight без Mac
 
+## Выбранный способ
+
+Используем **Codemagic** как облачный macOS/Xcode runner. Он подключается к GitHub, собирает SwiftUI-проект, получает подпись через App Store Connect API и загружает IPA в TestFlight. Локальный Mac не нужен.
+
 ## Что уже подготовлено в репозитории
 
 - Xcode project: `ios/Mommy.xcodeproj`
-- Shared Xcode scheme: `Mommy`
-- GitHub Actions workflow для проверки компиляции под iOS Simulator:
-  `.github/workflows/ios-cloud-build.yml`
+- Shared scheme: `ios/Mommy.xcodeproj/xcshareddata/xcschemes/Mommy.xcscheme`
+- Bundle ID: `com.hacksore.mommy`
+- Автоматическая нумерация сборок через Apple Generic Versioning
+- Codemagic pipeline: `codemagic.yaml`
+- Отдельный GitHub Actions workflow для проверки сборки под iOS Simulator.
 
-Для установки на физический iPhone используем **Xcode Cloud**. Он выполняет архивирование и подпись приложения на инфраструктуре Apple; сертификаты и private keys не нужно хранить в GitHub.
+## Однократная настройка Apple
 
-## Однократная настройка в Apple
-
-1. Откройте https://developer.apple.com/account/ и убедитесь, что активна подписка Apple Developer Program.
+1. Откройте https://developer.apple.com/account/ и убедитесь, что Apple Developer Program активна.
 2. В Certificates, Identifiers & Profiles → Identifiers создайте или проверьте Explicit App ID:
    - Bundle ID: `com.hacksore.mommy`
-   - Capabilities пока не включать без необходимости.
+   - Capabilities пока не включайте без необходимости.
 3. Откройте https://appstoreconnect.apple.com/ → Apps → + → New App:
    - Platform: iOS
    - Name: Mommy
    - Primary Language: Russian
    - Bundle ID: `com.hacksore.mommy`
-   - SKU: `mommy-ios-001` (внутренний уникальный идентификатор)
-4. Откройте карточку приложения → Xcode Cloud → Get Started.
-5. Подключите GitHub, разрешите доступ к репозиторию `Hacksore-erik/Mommy`.
-6. Выберите branch `swiftui-native` и shared scheme `Mommy`.
-7. Создайте workflow для Archive / TestFlight. На первом этапе выберите запуск вручную или при push в `swiftui-native`.
-8. В Signing выберите Automatically manage signing. Убедитесь, что Team — ваша активная Apple Developer team.
-9. Сохраните workflow и запустите первый build.
+   - SKU: `mommy-ios-001`
+4. В App Store Connect откройте Users and Access → Integrations → App Store Connect API.
+5. Создайте отдельный API key с ролью **App Manager**. Скачайте файл `.p8` сразу — Apple позволяет скачать его только один раз. Сохраните Key ID и Issuer ID.
 
-## TestFlight
+## Настройка Codemagic
 
-1. После успешного archive откройте App Store Connect → Mommy → TestFlight.
-2. Дождитесь обработки билда.
-3. В Internal Testing создайте группу и добавьте Apple ID тестировщика (для первого теста можно добавить себя, если аккаунт имеет доступ к App Store Connect).
-4. Добавьте обработанный build в группу.
-5. На iPhone установите приложение TestFlight из App Store, войдите под тем же Apple ID и примите приглашение.
-6. Нажмите Install у Mommy.
+1. Откройте https://codemagic.io/ и создайте аккаунт.
+2. Подключите GitHub и предоставьте Codemagic доступ к репозиторию `Hacksore-erik/Mommy`.
+3. Добавьте приложение из репозитория и выберите ветку `swiftui-native`.
+4. В Team settings → Team integrations → Developer Portal добавьте App Store Connect API key:
+   - Reference name: `mommy_appstore`
+   - Key ID: значение из App Store Connect
+   - Issuer ID: значение из App Store Connect
+   - Private key: загрузите скачанный файл `.p8`
+5. В Team settings → codemagic.yaml settings → Code signing identities → iOS certificates создайте Apple Distribution certificate через API key `mommy_appstore`. Codemagic подготовит сертификат и provisioning profile для App Store signing.
+6. Вернитесь в приложение Mommy, выберите конфигурацию из `codemagic.yaml` и нажмите **Check for configuration**.
+7. Выберите workflow `mommy-ios-testflight` и запустите первую сборку.
 
-## Что важно до первой загрузки
+Не отправляйте Apple ID пароль, файл `.p8`, Key ID/Issuer ID или другие секреты в чат или GitHub. Добавляйте API key только в защищённую интеграцию Codemagic.
 
-- App Store Connect может отклонить архив, пока у приложения нет корректной иконки App Store 1024×1024. Её нужно добавить в `Assets.xcassets/AppIcon.appiconset` до первой раздачи через TestFlight.
-- Убедитесь, что Bundle ID `com.hacksore.mommy` ещё не занят чужим приложением и доступен в вашей Apple Developer team.
-- Текущий SwiftUI scaffold — прототип локального хранения. Supabase auth/sync ещё не подключены. Не используйте его как production-релиз с реальными семейными данными до завершения интеграции и проверки RLS.
-- GitHub Actions simulator artifact не устанавливается напрямую на iPhone. Для устройства используйте только подписанный Xcode Cloud build через TestFlight.
+## Установка на iPhone
 
-## Приватность секретов
+1. Дождитесь успешной сборки и загрузки в App Store Connect.
+2. Откройте App Store Connect → Mommy → TestFlight.
+3. Дождитесь обработки билда.
+4. Создайте группу Internal Testing и добавьте свой Apple ID как тестировщика (при наличии нужной роли/доступа в App Store Connect).
+5. На iPhone установите TestFlight из App Store.
+6. Откройте приглашение или вкладку TestFlight и установите Mommy.
 
-Не присылайте в чат пароль Apple ID, recovery key, сертификаты, private keys или App Store Connect API key. Для выбранного Xcode Cloud пути эти данные вводятся только в интерфейсе Apple.
+## Что нужно проверить перед первым TestFlight build
+
+- **Иконка приложения.** В текущем проекте ещё нет готового AppIcon asset. Для успешной загрузки и обработки в App Store Connect потребуется App Store icon 1024×1024 в `Assets.xcassets/AppIcon.appiconset`. Не используйте случайную иконку — добавим утверждённый знак Mommy.
+- Убедитесь, что Bundle ID `com.hacksore.mommy` свободен и принадлежит вашей Apple Developer team.
+- Текущий SwiftUI scaffold — прототип с локальным хранением. Supabase auth/sync ещё не подключены. Не используйте его как production-релиз с реальными семейными данными до завершения интеграции и проверки RLS.
+- GitHub Actions simulator artifact не устанавливается напрямую на iPhone. Для устройства используйте подписанный IPA из TestFlight.
+
+## Документация
+
+- Codemagic: https://docs.codemagic.io/yaml-quick-start/building-a-native-ios-app/
+- Apple Developer: https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/
