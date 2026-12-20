@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, BookOpen, Baby, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight } from 'lucide-react'
+import { Activity, BookOpen, Baby, Check, ChevronDown, ChevronRight, Clock3, Droplets, Heart, Home, Image, Moon, Plus, Ruler, Settings, ShieldCheck, Sparkles, Thermometer, Users, Weight, X, ArrowRight, Send } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import type { User } from '@supabase/supabase-js'
 import AuthScreen from './AuthScreen'
@@ -96,6 +96,20 @@ function App() {
  const addLog=async()=>{if(!modal)return;const now=new Date();const numericAmount=careAmount.trim()&&modal!=='Лекарства'&&modal!=='Другое'?Number(careAmount.replace(',','.')):null;if(numericAmount!==null&&!Number.isFinite(numericAmount)){setToast('Проверьте числовое значение');return}const details={choice:careChoice,amount:numericAmount,unit:careUnit,comment:note.trim(),amountText:careAmount.trim()||null};const parts=[careChoice,careAmount?careAmount+(modal==='Лекарства'?'': ' '+careUnit):'',note.trim()].filter(Boolean);const detail=parts.join(' · ')||modal;const kindMap:Record<LogKind,string>={'Кормление':'feeding','Сон':'sleep','Подгузник':'diaper','Купание':'bath','Температура':'temperature','Лекарства':'medicine','Другое':'other'};if(supabase&&authUser&&familyId&&childId){const {data,error}=await supabase.from('care_logs').insert({child_id:childId,family_id:familyId,created_by:authUser.id,kind:kindMap[modal]||'other',started_at:now.toISOString(),amount:numericAmount,unit:numericAmount===null?null:careUnit,details,note:detail}).select('id').single();if(error){console.error(error);setToast('Не удалось сохранить запись');return}setLogs(prev=>[{id:data.id,kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail},...prev])}else setLogs(prev=>[{id:Date.now(),kind:modal,time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),detail},...prev]);setNote('');setCareChoice('');setCareAmount('');setCareUnit('мин');setModal(null);setToast('Запись добавлена')}
  const saveGrowth=async()=>{if(!height&&!weight&&!head){setToast('Добавьте хотя бы одно измерение');return}if(supabase&&authUser&&familyId&&childId){const {data,error}=await supabase.from('growth_records').insert({child_id:childId,family_id:familyId,created_by:authUser.id,height_cm:height?Number(height):null,weight_kg:weight?Number(weight):null,head_circumference_cm:head?Number(head):null,note:growthNote}).select('id').single();if(error){setToast('Не удалось сохранить измерение');return}setGrowth(prev=>[{id:data.id,date:dateToday(),height,weight,head,note:growthNote},...prev])}else setGrowth(prev=>[{id:Date.now(),date:dateToday(),height,weight,head,note:growthNote},...prev]);setHeight('');setWeight('');setHead('');setGrowthNote('');setShowGrowth(false);setToast('Измерение сохранено')}
  const addMilestone=async()=>{if(!milestoneTitle.trim())return;if(supabase&&authUser&&familyId&&childId){const {data,error}=await supabase.from('milestones').insert({child_id:childId,family_id:familyId,created_by:authUser.id,title:milestoneTitle.trim(),achieved_at:dateToday()}).select('id').single();if(error){setToast('Не удалось сохранить достижение');return}setMilestones(prev=>[{id:data.id,title:milestoneTitle.trim(),date:dateToday()},...prev])}else setMilestones(prev=>[{id:Date.now(),title:milestoneTitle.trim(),date:dateToday()},...prev]);setMilestoneTitle('');setToast('Достижение добавлено')}
+ const linkTelegramAccount=async()=>{
+  const initData=window.Telegram?.WebApp?.initData
+  if(!supabase||!initData){setToast('Откройте Mommy через Telegram, чтобы привязать аккаунт');return}
+  setCloudBusy(true)
+  try{
+   const {data,error}=await supabase.functions.invoke('telegram-link',{body:{initData}})
+   if(error)throw error
+   if(!data?.ok)throw new Error(data?.error||'Не удалось привязать Telegram')
+   setToast(data.alreadyLinked?'Telegram уже привязан к этому аккаунту':'Telegram успешно привязан')
+  }catch(err){
+   console.error(err)
+   setToast(err instanceof Error?err.message:'Не удалось привязать Telegram')
+  }finally{setCloudBusy(false)}
+ }
  if(isSupabaseConfigured&&!authReady)return <main className="auth-screen"><div className="auth-card"><div className="auth-brand"><span><Heart fill="currentColor"/></span><b>mommy</b></div><p>Подключаем ваше семейное пространство…</p></div></main>
  if(isSupabaseConfigured&&!authUser)return <AuthScreen onSignedIn={()=>{}}/>
  if (onboarding) {
@@ -144,7 +158,7 @@ function App() {
  <main className="main-area"><header className="topbar">
 <div className="topbar-brand"><div className="brand-mark"><Baby size={22}/></div><span><b>mommy</b><small>СЕМЕЙНОЕ ПРОСТРАНСТВО</small></span></div>
 <div className="topbar-context"><small>ВАШ СЕГОДНЯШНИЙ МИР</small><b>{pageTitle}</b></div>
-<button className="topbar-child-pill" type="button" onClick={()=>{setProfileName(profile?.name||'');setBirthDate(profile?.birthDate||dateToday());setEditingProfile(true);setOnboardingStep('profile');setOnboarding(true)}}><span className="topbar-child-avatar"><Heart size={16} fill="currentColor"/></span><span><small>ПРОФИЛЬ МАЛЫША</small><b>{profile?.name||'Добавить малыша'}</b></span><ChevronDown size={15}/></button>
+<button className="topbar-child-pill" type="button" onClick={()=>{setProfileName(profile?.name||'');setBirthDate(profile?.birthDate||dateToday());setEditingProfile(true);setOnboardingStep('profile');setOnboarding(true)}}><span className="topbar-child-avatar"><Heart size={16} fill="currentColor"/></span><span><small>ПРОФИЛЬ МАЛЫША</small><b>{profile?.name||'Добавить малыша'}</b></span><ChevronDown size={15}/></button>{window.Telegram?.WebApp?.initData&&<button className="telegram-link-btn" type="button" onClick={linkTelegramAccount} disabled={cloudBusy}><Send size={16}/><span>{cloudBusy?'Подождите…':'Привязать Telegram'}</span></button>}
 </header><div className="content" key={tab+(tab==='Статьи'?(selectedArticle||'list'):'')}><div className="welcome-row"><div><p className="eyebrow">{new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase()}</p><h1>{pageTitle} <span>♡</span></h1><p className="muted">{profile?profile.name+' · '+age:'Каждый день рядом с вашим малышом — особенный.'}</p></div><div className="welcome-sticker">🌼</div></div>
  {tab==='Главная'&&<><section className={"home-hero-slide banner-"+homeBanner} onTouchStart={e=>{bannerTouchX.current=e.touches[0]?.clientX??null}} onTouchEnd={e=>{if(bannerTouchX.current===null)return;const delta=e.changedTouches[0].clientX-bannerTouchX.current;bannerTouchX.current=null;if(Math.abs(delta)>45)setHomeBanner(v=>(v+(delta<0?1:5))%6)}} aria-label="Подборка карточек. Свайпните, чтобы переключить.">
 <div className="home-banner-copy">
