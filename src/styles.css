@@ -855,3 +855,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 html, body, #root { min-height: 100%; }
 body { min-height: var(--tg-viewport-height); }
+
+
+/* Telegram Mini App account linking */
+.telegram-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid rgba(123, 92, 170, .18);
+  border-radius: 15px;
+  background: #f1eafa;
+  color: #70518f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .18s ease, background .18s ease;
+}
+.telegram-link-btn:active { transform: scale(.97); }
+.telegram-link-btn:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 720px) {
+  .telegram-link-btn { min-height: 38px; padding: 0 10px; font-size: 11px; gap: 5px; }
+  .telegram-link-btn svg { width: 14px; height: 14px; }
+}
