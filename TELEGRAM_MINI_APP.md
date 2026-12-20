@@ -52,3 +52,16 @@ Do not expose family records based only on a Telegram user ID supplied by the br
 - [ ] Add monitoring and production error reporting.
 
 Official docs: https://core.telegram.org/bots/webapps
+
+
+## Secure Telegram account linking
+
+Mommy keeps its existing Supabase email/password session. Inside Telegram, a signed-in user can use **Привязать Telegram** to link the current Telegram identity to the current Mommy account.
+
+- The `telegram-link` Edge Function validates the Supabase access token with Supabase Auth.
+- It independently validates Telegram `initData` using the server-side `TELEGRAM_BOT_TOKEN` and rejects data older than one hour.
+- Telegram IDs and Mommy user IDs are unique in `public.telegram_accounts`; an identity already linked to another account is rejected.
+- The table has RLS enabled and no client policies. Only the server-side function writes to it.
+- This is account linking, not passwordless Telegram sign-in. A user must first sign in to Mommy using the existing email/password flow.
+
+Required Supabase secret: `TELEGRAM_BOT_TOKEN`. Never add it to Vite variables, GitHub, or frontend code.
