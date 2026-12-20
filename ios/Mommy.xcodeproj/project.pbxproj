@@ -1,0 +1,130 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 77;
+  objects = {
+    A10000000000000000000001 /* Project */ = {
+      isa = PBXProject;
+      attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 1600; };
+      buildConfigurationList = A10000000000000000000002;
+      compatibilityVersion = "Xcode 16.0";
+      developmentRegion = ru;
+      hasScannedForEncodings = 0;
+      knownRegions = (ru, en, Base);
+      mainGroup = A10000000000000000000003;
+      productRefGroup = A10000000000000000000004;
+      projectDirPath = "";
+      projectRoot = "";
+      targets = (A10000000000000000000005);
+    };
+    A10000000000000000000003 /* Main group */ = {
+      isa = PBXGroup;
+      children = (
+        A10000000000000000000006 /* Mommy */,
+        A10000000000000000000004 /* Products */,
+      );
+      sourceTree = "<group>";
+    };
+    A10000000000000000000006 /* Mommy */ = {
+      isa = PBXFileSystemSynchronizedRootGroup;
+      path = Mommy;
+      sourceTree = "<group>";
+    };
+    A10000000000000000000004 /* Products */ = {
+      isa = PBXGroup;
+      children = (A10000000000000000000007 /* Mommy.app */);
+      name = Products;
+      sourceTree = "<group>";
+    };
+    A10000000000000000000007 /* Mommy.app */ = {
+      isa = PBXFileReference;
+      explicitFileType = wrapper.application;
+      includeInIndex = 0;
+      path = Mommy.app;
+      sourceTree = BUILT_PRODUCTS_DIR;
+    };
+    A10000000000000000000005 /* Mommy target */ = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = A10000000000000000000008;
+      buildPhases = (
+        A10000000000000000000009 /* Sources */,
+        A1000000000000000000000A /* Frameworks */,
+        A1000000000000000000000B /* Resources */,
+      );
+      buildRules = ();
+      dependencies = ();
+      fileSystemSynchronizedGroups = (A10000000000000000000006);
+      name = Mommy;
+      productName = Mommy;
+      productReference = A10000000000000000000007;
+      productType = "com.apple.product-type.application";
+    };
+    A10000000000000000000009 /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A1000000000000000000000A /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A1000000000000000000000B /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A10000000000000000000002 /* Project configs */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A1000000000000000000000C, A1000000000000000000000D);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A10000000000000000000008 /* Target configs */ = {
+      isa = XCConfigurationList;
+      buildConfigurations = (A1000000000000000000000E, A1000000000000000000000F);
+      defaultConfigurationIsVisible = 0;
+      defaultConfigurationName = Release;
+    };
+    A1000000000000000000000C /* Project Debug */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; };
+      name = Debug;
+    };
+    A1000000000000000000000D /* Project Release */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; };
+      name = Release;
+    };
+    A1000000000000000000000E /* App Debug */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 1;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = Mommy;
+        INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        MARKETING_VERSION = 1.0;
+        PRODUCT_BUNDLE_IDENTIFIER = com.hacksore.mommy;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        SWIFT_EMIT_LOC_STRINGS = YES;
+        SWIFT_VERSION = 5.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+      };
+      name = Debug;
+    };
+    A1000000000000000000000F /* App Release */ = {
+      isa = XCBuildConfiguration;
+      buildSettings = {
+        ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 1;
+        GENERATE_INFOPLIST_FILE = YES;
+        INFOPLIST_KEY_CFBundleDisplayName = Mommy;
+        INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+        INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+        IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+        MARKETING_VERSION = 1.0;
+        PRODUCT_BUNDLE_IDENTIFIER = com.hacksore.mommy;
+        PRODUCT_NAME = "$(TARGET_NAME)";
+        SWIFT_EMIT_LOC_STRINGS = YES;
+        SWIFT_VERSION = 5.0;
+        TARGETED_DEVICE_FAMILY = "1,2";
+      };
+      name = Release;
+    };
+  };
+  rootObject = A10000000000000000000001;
+}
