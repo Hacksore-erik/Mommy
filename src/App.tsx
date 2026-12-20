@@ -106,8 +106,15 @@ function App() {
    if(!data?.ok)throw new Error(data?.error||'Не удалось привязать Telegram')
    setToast(data.alreadyLinked?'Telegram уже привязан к этому аккаунту':'Telegram успешно привязан')
   }catch(err){
-   console.error(err)
-   setToast(err instanceof Error?err.message:'Не удалось привязать Telegram')
+   console.error('Telegram linking failed',err)
+   let message=err instanceof Error?err.message:'Не удалось привязать Telegram'
+   if(err&&typeof err==='object'&&'context' in err){
+    const context=(err as {context?:unknown}).context
+    if(context instanceof Response){
+     try{const payload=await context.clone().json() as {error?:string;message?:string};message=payload.error||payload.message||message}catch{}
+    }
+   }
+   setToast(message)
   }finally{setCloudBusy(false)}
  }
  if(isSupabaseConfigured&&!authReady)return <main className="auth-screen"><div className="auth-card"><div className="auth-brand"><span><Heart fill="currentColor"/></span><b>mommy</b></div><p>Подключаем ваше семейное пространство…</p></div></main>
