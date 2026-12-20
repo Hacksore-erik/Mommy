@@ -1,0 +1,43 @@
+workflows:
+  mommy-ios-testflight:
+    name: Mommy iOS — TestFlight
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: mommy_appstore
+
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.hacksore.mommy
+      vars:
+        BUNDLE_ID: com.hacksore.mommy
+        XCODE_PROJECT: ios/Mommy.xcodeproj
+        XCODE_SCHEME: Mommy
+
+    scripts:
+      - name: Apply App Store signing profiles
+        script: xcode-project use-profiles
+
+      - name: Set build number
+        script: |
+          agvtool new-version -all "$BUILD_NUMBER"
+
+      - name: Build signed IPA
+        script: |
+          xcode-project build-ipa \
+            --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        expire_build_submitted_for_review: false
